@@ -475,6 +475,7 @@ function initPrograms() {
   const cards = Array.from(track.querySelectorAll('.course-card'));
   const buttons = Array.from(filterWrap.querySelectorAll('.segmented-btn'));
 
+  let scrollRaf = 0;
   function updateCarouselUI() {
     const maxScroll = Math.max(0, track.scrollWidth - track.clientWidth);
     if (prevBtn) prevBtn.disabled = track.scrollLeft <= 2;
@@ -484,17 +485,22 @@ function initPrograms() {
     }
     if (progressBar) {
       if (maxScroll <= 2) {
-        progressBar.style.width = '100%';
-        progressBar.style.transform = 'translate3d(0, 0, 0)';
+        progressBar.style.transform = 'translate3d(0, 0, 0) scaleX(1)';
       } else {
-        const visibleRatio = Math.max(0.18, track.clientWidth / track.scrollWidth);
-        const pct = visibleRatio * 100;
-        const progress = track.scrollLeft / maxScroll;
-        const maxShift = (1 - visibleRatio) / visibleRatio * 100;
-        progressBar.style.width = `${pct.toFixed(1)}%`;
-        progressBar.style.transform = `translate3d(${(progress * maxShift).toFixed(1)}%, 0, 0)`;
+        const visibleRatio = Math.max(0.18, Math.min(1, track.clientWidth / track.scrollWidth));
+        const progress = Math.max(0, Math.min(1, track.scrollLeft / maxScroll));
+        const shiftPct = progress * (1 - visibleRatio) * 100;
+        progressBar.style.transform = `translate3d(${shiftPct.toFixed(2)}%, 0, 0) scaleX(${visibleRatio.toFixed(4)})`;
       }
     }
+  }
+
+  function onCarouselScroll() {
+    if (scrollRaf) return;
+    scrollRaf = requestAnimationFrame(() => {
+      scrollRaf = 0;
+      updateCarouselUI();
+    });
   }
 
   function stepCarousel(dir) {
@@ -505,7 +511,7 @@ function initPrograms() {
 
   prevBtn?.addEventListener('click', () => stepCarousel(-1));
   nextBtn?.addEventListener('click', () => stepCarousel(1));
-  track.addEventListener('scroll', updateCarouselUI, { passive: true });
+  track.addEventListener('scroll', onCarouselScroll, { passive: true });
   track.addEventListener('keydown', (e) => {
     if (e.key === 'ArrowRight') {
       e.preventDefault();
@@ -632,10 +638,11 @@ function initPrograms() {
     }
   });
 
-  // Gliding category filter
+  // Gliding category filter with smooth opacity cross-fade
+  let filterTimer = null;
   filterWrap.addEventListener('click', (e) => {
     const btn = e.target.closest('.segmented-btn');
-    if (!btn) return;
+    if (!btn || btn.classList.contains('is-active')) return;
     const filter = btn.dataset.filter;
 
     buttons.forEach((b) => {
@@ -646,18 +653,27 @@ function initPrograms() {
     positionSegmentedThumb(filterWrap);
     btn.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' });
 
-    let visible = 0;
-    cards.forEach((card) => {
-      const match = filter === 'all' || card.dataset.category === filter;
-      card.hidden = !match;
-      if (match) visible += 1;
-    });
+    clearTimeout(filterTimer);
+    track.classList.add('is-filtering');
+    filterTimer = setTimeout(() => {
+      let visible = 0;
+      cards.forEach((card) => {
+        const match = filter === 'all' || card.dataset.category === filter;
+        card.hidden = !match;
+        if (match) visible += 1;
+      });
 
-    track.scrollTo({ left: 0, behavior: 'smooth' });
-    if (countEl) {
-      countEl.textContent = `${visible} ${visible === 1 ? 'program' : 'programs'}`;
-    }
-    requestAnimationFrame(updateCarouselUI);
+      track.scrollLeft = 0;
+      if (countEl) {
+        countEl.textContent = `${visible} ${visible === 1 ? 'program' : 'programs'}`;
+      }
+      updateCarouselUI();
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          track.classList.remove('is-filtering');
+        });
+      });
+    }, 125);
   });
 
   const sync = () => {
@@ -721,6 +737,12 @@ function initCenters() {
     listEl.appendChild(btn);
   });
 
+  // Preload center badge images so Keltron <-> Netcom switches never blink
+  ['assets/img/logo-keltron-clean.png', 'assets/img/netcom-mark.png'].forEach((src) => {
+    const img = new Image();
+    img.src = src;
+  });
+
   applyCenter(CENTERS[0]);
 
   let currentId = CENTERS[0].id;
@@ -739,24 +761,31 @@ function initCenters() {
     });
 
     if (mapSvg) {
+      // Only reorder state path when actually switching states (never abort SVG CSS transitions on same-state switches!)
       mapSvg.querySelectorAll('.map-state').forEach((st) => {
         const activeState = st.dataset.state === data.state;
-        st.classList.toggle('is-active-state', activeState);
-        if (activeState && st.parentNode) {
+        if (activeState && st.parentNode && st !== st.parentNode.lastElementChild) {
           st.parentNode.appendChild(st);
         }
       });
-      mapSvg.querySelectorAll('.map-state-label').forEach((lbl) => {
-        lbl.classList.toggle('is-active-state', lbl.dataset.stateLabel === data.state);
-      });
-      mapSvg.querySelectorAll('.map-pin').forEach((pin) => {
-        const active = pin.dataset.id === id;
-        pin.classList.toggle('is-active', active);
-        pin.setAttribute('aria-pressed', String(active));
-        if (active && pin.parentNode) {
-          // Keep active pin & pill cleanly above neighboring pins
-          pin.parentNode.appendChild(pin);
-        }
+      // Reorder target pin BEFORE toggling .is-active so CSS transition runs smoothly on next frame
+      const targetPin = mapSvg.querySelector(`.map-pin[data-id="${id}"]`);
+      if (targetPin && targetPin.parentNode && targetPin !== targetPin.parentNode.lastElementChild) {
+        targetPin.parentNode.appendChild(targetPin);
+      }
+
+      requestAnimationFrame(() => {
+        mapSvg.querySelectorAll('.map-state').forEach((st) => {
+          st.classList.toggle('is-active-state', st.dataset.state === data.state);
+        });
+        mapSvg.querySelectorAll('.map-state-label').forEach((lbl) => {
+          lbl.classList.toggle('is-active-state', lbl.dataset.stateLabel === data.state);
+        });
+        mapSvg.querySelectorAll('.map-pin').forEach((pin) => {
+          const active = pin.dataset.id === id;
+          pin.classList.toggle('is-active', active);
+          pin.setAttribute('aria-pressed', String(active));
+        });
       });
     }
 
@@ -764,8 +793,12 @@ function initCenters() {
     panelInner.classList.add('is-fading');
     fadeTimer = setTimeout(() => {
       applyCenter(data);
-      panelInner.classList.remove('is-fading');
-    }, 150);
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          panelInner.classList.remove('is-fading');
+        });
+      });
+    }, 155);
   }
 
   listEl.addEventListener('click', (e) => {
@@ -1051,7 +1084,11 @@ function initVoices() {
       initialEl.textContent = v.initial;
       nameEl.textContent = v.name;
       roleEl.textContent = v.role;
-      body.classList.remove('is-fading');
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          body.classList.remove('is-fading');
+        });
+      });
     }, 160);
   }
 

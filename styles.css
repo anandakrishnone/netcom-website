@@ -746,6 +746,12 @@ button {
   padding: 4px max(24px, calc((100% - var(--container)) / 2)) 8px;
   scroll-padding-inline: max(24px, calc((100% - var(--container)) / 2));
   cursor: grab;
+  transition: opacity 140ms var(--ease);
+  will-change: opacity;
+}
+
+.course-carousel.is-filtering {
+  opacity: 0;
 }
 
 .course-carousel::-webkit-scrollbar {
@@ -897,10 +903,11 @@ button {
 .carousel-progress-bar {
   display: block;
   height: 100%;
-  width: 28%;
+  width: 100%;
   border-radius: 2px;
   background: var(--ink);
-  transition: width 200ms var(--ease), transform 200ms var(--ease);
+  transform-origin: left center;
+  will-change: transform;
 }
 
 .tray-issuer--keltron {
@@ -1499,20 +1506,24 @@ button {
 
 .center-panel {
   flex: 1;
+  min-height: 468px;
   padding: 34px 36px;
   border-radius: 24px;
   background: var(--surface);
   display: flex;
   flex-direction: column;
   justify-content: space-between;
+  contain: layout style;
 }
 
 .center-panel-inner {
-  transition: opacity 160ms var(--ease);
+  will-change: opacity, transform;
+  transition: opacity 170ms var(--ease), transform 170ms var(--ease);
 }
 
 .center-panel-inner.is-fading {
   opacity: 0;
+  transform: translate3d(0, 5px, 0);
 }
 
 .center-panel-top {
@@ -1552,6 +1563,7 @@ button {
 
 .center-address {
   margin: 14px 0 0;
+  min-height: 52px;
   font-size: 15.5px;
   line-height: 1.6;
   color: var(--ink-2);
@@ -1559,7 +1571,7 @@ button {
 }
 
 .center-meta {
-  margin: 28px 0 0;
+  margin: 24px 0 0;
   border-top: 1px solid var(--line);
 }
 
@@ -1571,6 +1583,10 @@ button {
   border-bottom: 1px solid var(--line);
   font-size: 14.5px;
   align-items: center;
+}
+
+.center-meta-row:first-child {
+  min-height: 70px;
 }
 
 .center-meta-row dt {
@@ -1711,6 +1727,7 @@ button {
 
 .voice-stage-body {
   margin-top: 28px;
+  will-change: opacity, transform;
   transition: opacity 180ms var(--ease), transform 180ms var(--ease);
 }
 
@@ -1722,7 +1739,7 @@ button {
 .voice-quote {
   margin: 0;
   max-width: 920px;
-  min-height: 132px;
+  min-height: 162px;
   font-size: clamp(21px, 2.35vw, 31px);
   font-weight: 500;
   line-height: 1.38;
@@ -2287,7 +2304,8 @@ button {
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
-  transition: opacity 240ms var(--ease), visibility 240ms var(--ease);
+  will-change: opacity;
+  transition: opacity 220ms var(--ease), visibility 220ms var(--ease);
 }
 
 .sheet-backdrop.is-open {
@@ -2305,7 +2323,8 @@ button {
   background: #FFFFFF;
   box-shadow: 0 24px 64px rgba(16, 17, 20, 0.22);
   transform: translate3d(0, 14px, 0) scale(0.985);
-  transition: transform 280ms var(--ease);
+  will-change: transform;
+  transition: transform 260ms var(--ease);
 }
 
 .sheet-card--wide {
@@ -3111,12 +3130,29 @@ button {
   }
 
   .center-panel {
+    min-height: 682px;
     padding: 22px 18px;
+  }
+
+  .center-kicker {
+    min-height: 40px;
+  }
+
+  .center-name {
+    min-height: 64px;
+  }
+
+  .center-address {
+    min-height: 102px;
   }
 
   .center-meta-row {
     grid-template-columns: 70px minmax(0, 1fr);
     gap: 10px;
+  }
+
+  .center-meta-row:first-child {
+    min-height: 76px;
   }
 
   /* Clean 2-row action grid: full-width Book a visit + 50/50 Maps & WhatsApp pills */
@@ -3165,6 +3201,7 @@ button {
   }
 
   .voice-quote {
+    min-height: 205px;
     font-size: 18px;
     line-height: 1.46;
   }
@@ -3334,6 +3371,14 @@ button {
 @media (max-width: 420px) {
   .section {
     padding: 48px 0;
+  }
+
+  .center-panel {
+    min-height: 704px;
+  }
+
+  .center-meta-row:first-child {
+    min-height: 98px;
   }
 
   .center-row {
