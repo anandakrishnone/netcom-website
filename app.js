@@ -644,7 +644,7 @@ function initPrograms() {
       b.setAttribute('aria-selected', String(active));
     });
     positionSegmentedThumb(filterWrap);
-    btn.scrollIntoView({ inline: 'nearest', block: 'nearest', behavior: 'smooth' });
+    btn.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' });
 
     let visible = 0;
     cards.forEach((card) => {
@@ -1075,6 +1075,25 @@ function initVoices() {
     show(active + 1, true);
   });
 
+  // Natural horizontal touch-swipe on mobile testimonials
+  let touchStartX = 0;
+  let touchStartY = 0;
+  stage.addEventListener('touchstart', (e) => {
+    const t = e.changedTouches[0];
+    touchStartX = t.clientX;
+    touchStartY = t.clientY;
+  }, { passive: true });
+  stage.addEventListener('touchend', (e) => {
+    const t = e.changedTouches[0];
+    const dx = t.clientX - touchStartX;
+    const dy = t.clientY - touchStartY;
+    if (Math.abs(dx) > 42 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+      paused = true;
+      clearInterval(autoTimer);
+      show(dx < 0 ? active + 1 : active - 1, true);
+    }
+  }, { passive: true });
+
   if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
     const startAuto = () => {
       clearInterval(autoTimer);
@@ -1111,6 +1130,10 @@ function initFooterDeepLinks() {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
+  if (window.matchMedia('(pointer: coarse)').matches) {
+    const hint = document.querySelector('.map-hint');
+    if (hint) hint.textContent = 'Tap any pin';
+  }
   initPrograms();
   initCenters();
   initVoices();
