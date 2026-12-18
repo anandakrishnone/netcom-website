@@ -1049,7 +1049,6 @@ function initVoices() {
   const initialEl = document.getElementById('voice-initial');
   const nameEl = document.getElementById('voice-name');
   const roleEl = document.getElementById('voice-role');
-  const indexEl = document.getElementById('voice-index');
   const tabsWrap = document.getElementById('voice-tabs');
   const prevBtn = document.getElementById('voice-prev');
   const nextBtn = document.getElementById('voice-next');
@@ -1071,10 +1070,6 @@ function initVoices() {
       tab.classList.toggle('is-active', isCurrent);
       tab.setAttribute('aria-selected', String(isCurrent));
     });
-
-    if (indexEl) {
-      indexEl.textContent = `0${active + 1} / 0${VOICES.length}`;
-    }
 
     clearTimeout(fadeTimer);
     body.classList.add('is-fading');

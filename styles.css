@@ -1697,13 +1697,6 @@ button {
   gap: 8px;
 }
 
-.voice-index {
-  margin-right: 8px;
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--ink-3);
-}
-
 .voice-nav-btn {
   width: 36px;
   height: 36px;
