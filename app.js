@@ -819,12 +819,17 @@ function initPrograms() {
     const scrollEl = sylBackdrop.querySelector('.syl-scroll');
     if (scrollEl) scrollEl.scrollTop = 0;
 
+    const cardEl = sylBackdrop.querySelector('.sheet-card');
+    if (cardEl && !cardEl.hasAttribute('tabindex')) cardEl.setAttribute('tabindex', '-1');
     setBackgroundInert(true, true);
     sylBackdrop.inert = false;
     sylBackdrop.setAttribute('aria-hidden', 'false');
-    sylBackdrop.classList.add('is-open');
     document.body.classList.add('sheet-open');
-    requestAnimationFrame(() => sylClose?.focus());
+    void sylBackdrop.offsetWidth;
+    requestAnimationFrame(() => {
+      sylBackdrop.classList.add('is-open');
+      (cardEl || sylClose)?.focus({ preventScroll: true });
+    });
   }
 
   function closeSyllabus(restoreFocus = true) {
@@ -860,7 +865,9 @@ function initPrograms() {
     const returnEl = lastTrigger;
     closeSyllabus(false);
     if (openOrientationSheet) {
-      openOrientationSheet({ track: trackName, returnFocusEl: returnEl });
+      setTimeout(() => {
+        openOrientationSheet({ track: trackName, returnFocusEl: returnEl });
+      }, 170);
     }
   });
 }
@@ -1205,10 +1212,12 @@ function initSheet() {
     setBackgroundInert(true, true);
     backdrop.inert = false;
     backdrop.setAttribute('aria-hidden', 'false');
-    backdrop.classList.add('is-open');
     document.body.classList.add('sheet-open');
-
-    requestAnimationFrame(() => nameInput?.focus());
+    void backdrop.offsetWidth;
+    requestAnimationFrame(() => {
+      backdrop.classList.add('is-open');
+      nameInput?.focus({ preventScroll: true });
+    });
   }
 
   openOrientationSheet = openSheet;
