@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#FFFFFF" />
+  <meta name="theme-color" content="#071911" />
   <title>Netcom Computers | Keltron Certified AI, Python &amp; AR/VR Training</title>
   <meta
     name="description"
@@ -22,7 +22,9 @@
   <meta name="twitter:image" content="assets/img/og-preview.jpg" />
   <link rel="icon" type="image/png" href="assets/img/netcom-mark.png" />
   <link rel="apple-touch-icon" href="assets/img/netcom-mark.png" />
-  <link rel="stylesheet" href="styles.css?v=604" />
+  <link rel="preload" href="assets/fonts/inter-tight-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="assets/courses/v5-pgd-arvr.jpg" as="image" fetchpriority="high" />
+  <link rel="stylesheet" href="styles.css?v=700" />
   <script type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -43,6 +45,8 @@
   </script>
 </head>
 <body>
+  <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
+
   <header class="site-header" id="site-header">
     <div class="container header-inner">
       <a href="#top" class="brand" aria-label="Netcom Computers Home">
@@ -63,16 +67,30 @@
         />
       </a>
 
-      <nav class="site-nav" aria-label="Primary navigation">
-        <a href="#programs">Programs</a>
-        <a href="#orientation">Orientation</a>
-        <a href="#centers">Centers</a>
-        <a href="#about">About</a>
+      <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
+        <a href="#programs" data-nav="programs">Programs</a>
+        <a href="#orientation" data-nav="orientation">Orientation</a>
+        <a href="#centers" data-nav="centers">Centers</a>
+        <a href="#voices" data-nav="voices">Reviews</a>
+        <a href="#about" data-nav="about">About</a>
       </nav>
 
       <div class="header-actions">
+        <a
+          href="https://wa.me/917845278333"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="header-wa inline-logo-link tnum"
+          aria-label="WhatsApp Netcom Admissions at +91 78452 78333"
+        >
+          <img src="assets/logos/whatsapp.svg" alt="" class="inline-icon" width="16" height="16" />
+          <span>+91 78452 78333</span>
+        </a>
         <button type="button" class="btn btn-primary btn-sm" data-open-sheet>
-          Book orientation
+          <span>Book orientation</span>
+          <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3.5 8h9M8.5 4l4 4-4 4"/>
+          </svg>
         </button>
         <button
           type="button"
@@ -93,9 +111,10 @@
     <div class="mobile-menu-inner">
       <nav class="mobile-nav" aria-label="Mobile navigation">
         <a href="#programs" data-close-menu>Programs</a>
-        <a href="#orientation" data-close-menu>Orientation</a>
-        <a href="#centers" data-close-menu>Centers</a>
-        <a href="#about" data-close-menu>About</a>
+        <a href="#orientation" data-close-menu>Free Orientation</a>
+        <a href="#centers" data-close-menu>6 Centers &amp; Map</a>
+        <a href="#voices" data-close-menu>Student Reviews</a>
+        <a href="#about" data-close-menu>About &amp; Careers</a>
       </nav>
       <div class="mobile-menu-foot">
         <button type="button" class="btn btn-primary btn-full" data-open-sheet data-close-menu>
@@ -110,53 +129,162 @@
   </div>
 
   <main id="top">
-    <!-- Hero -->
-    <section class="hero" aria-label="Introduction">
-      <div class="container hero-inner">
-        <h1 class="hero-title">
-          Keltron certified training<br class="desktop-br" />
-          in AI, Python and AR/VR.
-        </h1>
-        <p class="hero-lead">
-          Classroom labs, free live orientations and real-time internships across six Tamil&nbsp;Nadu and Kerala centers since 2004.
-        </p>
-        <div class="hero-actions">
-          <button type="button" class="btn btn-primary" data-open-sheet>
-            Book a free orientation
-          </button>
-          <a href="#programs" class="btn btn-secondary">
-            Browse 13 programs
-          </a>
+    <!-- Hero: Asymmetric Editorial Split + Live Lab Showcase -->
+    <section class="hero" id="hero" aria-label="Introduction">
+      <div class="hero-backdrop" aria-hidden="true"></div>
+      <div class="container">
+        <div class="hero-grid">
+          <div class="hero-copy">
+            <div class="eyebrow-pill eyebrow-pill--live">
+              <span class="pulse-dot" aria-hidden="true"></span>
+              <span>Keltron Authorized Training Partner &middot; Since 2004</span>
+            </div>
+
+            <h1 class="hero-title">
+              Keltron certified training in
+              <span class="hero-accent">AI, Python &amp; AR/VR.</span>
+            </h1>
+
+            <p class="hero-lead">
+              Hands-on classroom labs, free 60-minute live orientations and real-time project internships across six Tamil&nbsp;Nadu and Kerala centers.
+            </p>
+
+            <div class="hero-actions">
+              <button type="button" class="btn btn-primary btn-lg" data-open-sheet>
+                <span>Book a free orientation</span>
+                <svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M3.5 8h9M8.5 4l4 4-4 4"/>
+                </svg>
+              </button>
+              <a href="#programs" class="btn btn-secondary btn-lg">
+                <span>Explore 13 programs</span>
+              </a>
+            </div>
+
+            <div class="hero-stack-wrap">
+              <span class="hero-stack-label">Built on industry tools</span>
+              <ul class="hero-stack" aria-label="Core technologies taught at Netcom">
+                <li><img src="assets/logos/python.svg" alt="" width="16" height="16" /><span>Python</span></li>
+                <li><img src="assets/logos/tensorflow.svg" alt="" width="16" height="16" /><span>TensorFlow</span></li>
+                <li><img src="assets/logos/pytorch.svg" alt="" width="16" height="16" /><span>PyTorch</span></li>
+                <li><img src="assets/logos/unity.svg" alt="" width="16" height="16" /><span>Unity XR</span></li>
+                <li><img src="assets/logos/csharp.svg" alt="" width="16" height="16" /><span>C#</span></li>
+                <li><img src="assets/logos/powerbi.svg" alt="" width="16" height="16" /><span>Power BI</span></li>
+                <li><img src="assets/logos/vscode.svg" alt="" width="16" height="16" /><span>VS Code</span></li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="hero-visual" aria-label="Inside Netcom AI and AR/VR training labs">
+            <figure class="hero-card hero-card--main">
+              <img
+                src="assets/courses/v5-pgd-arvr.jpg"
+                alt="Student building spatial computing applications with a VR headset inside a Netcom lab"
+                width="1280"
+                height="800"
+                fetchpriority="high"
+                decoding="async"
+              />
+              <div class="hero-float-badge">
+                <span class="hero-float-icon" aria-hidden="true">
+                  <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3.2 8.4l3 3L12.8 4.8"/>
+                  </svg>
+                </span>
+                <span>Govt. Recognized Keltron Certificate</span>
+              </div>
+              <figcaption class="hero-card-caption">
+                <div>
+                  <strong>Spatial Computing &amp; XR Lab</strong>
+                  <span>Meta Quest &middot; Unity &middot; C# &middot; Web AR</span>
+                </div>
+                <button type="button" class="hero-chip-btn" data-jump-program="pgd-arvr">Syllabus</button>
+              </figcaption>
+            </figure>
+
+            <div class="hero-subgrid">
+              <figure class="hero-card hero-card--mentor">
+                <img
+                  src="assets/courses/v5-diploma-ai.jpg"
+                  alt="Netcom faculty mentoring a student through Python data plots in the AI lab"
+                  width="1280"
+                  height="800"
+                  decoding="async"
+                />
+                <figcaption class="hero-mini-pill">1-on-1 Lab Mentorship</figcaption>
+              </figure>
+
+              <div class="hero-card hero-card--trust">
+                <div class="hero-trust-top">
+                  <div class="hero-stars" aria-label="4.8 out of 5 stars">
+                    <span class="stars-row" aria-hidden="true">&#9733;&#9733;&#9733;&#9733;&#9733;</span>
+                    <strong class="tnum">4.8</strong>
+                  </div>
+                  <img src="assets/logos/google.svg" alt="Google Reviews" width="18" height="18" />
+                </div>
+                <p class="hero-trust-sub tnum">1,000+ verified student ratings</p>
+                <div class="hero-trust-divider" aria-hidden="true"></div>
+                <button type="button" class="hero-trust-cta" data-open-sheet>
+                  <div>
+                    <strong>Free 60-Min Live Demo</strong>
+                    <span>Parents welcome &middot; 6 centers &amp; online</span>
+                  </div>
+                  <span class="hero-trust-arrow" aria-hidden="true">
+                    <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M3.5 8h9M8.5 4l4 4-4 4"/>
+                    </svg>
+                  </span>
+                </button>
+              </div>
+            </div>
+          </div>
         </div>
 
-        <ul class="hero-stack" aria-label="Core technologies taught at Netcom">
-          <li><img src="assets/logos/python.svg" alt="Python" title="Python" width="24" height="24" /></li>
-          <li><img src="assets/logos/tensorflow.svg" alt="TensorFlow" title="TensorFlow" width="24" height="24" /></li>
-          <li><img src="assets/logos/pytorch.svg" alt="PyTorch" title="PyTorch" width="24" height="24" /></li>
-          <li><img src="assets/logos/pandas.svg" alt="Pandas" title="Pandas" width="24" height="24" /></li>
-          <li><img src="assets/logos/numpy.svg" alt="NumPy" title="NumPy" width="24" height="24" /></li>
-          <li><img src="assets/logos/vscode.svg" alt="VS Code" title="VS Code" width="24" height="24" /></li>
-          <li><img src="assets/logos/unity.svg" alt="Unity" title="Unity" width="24" height="24" /></li>
-          <li><img src="assets/logos/csharp.svg" alt="C#" title="C#" width="24" height="24" /></li>
-          <li><img src="assets/logos/powerbi.svg" alt="Power BI" title="Power BI" width="24" height="24" /></li>
-        </ul>
-
-        <dl class="hero-metrics" aria-label="Key facts">
+        <dl class="hero-metrics reveal" aria-label="Key facts">
           <div class="metric">
-            <dt class="tnum">2004</dt>
-            <dd>Operating since</dd>
+            <div class="metric-icon" aria-hidden="true">
+              <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 16V6.5L10 3l6 3.5V16M2.5 16h15M8 16v-4.5h4V16"/>
+              </svg>
+            </div>
+            <div>
+              <dt class="tnum" data-count-to="2004" data-count-mode="year">2004</dt>
+              <dd>Operating since &middot; 22+ yrs</dd>
+            </div>
           </div>
           <div class="metric">
-            <dt class="tnum">13</dt>
-            <dd>Keltron accredited tracks</dd>
+            <div class="metric-icon" aria-hidden="true">
+              <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M10 3.5l7 3.5-7 3.5-7-3.5 7-3.5zM5.5 9.5V14c0 1.4 2 2.5 4.5 2.5s4.5-1.1 4.5-2.5V9.5"/>
+              </svg>
+            </div>
+            <div>
+              <dt class="tnum" data-count-to="13">13</dt>
+              <dd>Keltron accredited tracks</dd>
+            </div>
           </div>
           <div class="metric">
-            <dt class="tnum">30+</dt>
-            <dd>Govt. and enterprise clients</dd>
+            <div class="metric-icon" aria-hidden="true">
+              <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M10 2.5l6 2.5v4.8c0 3.8-2.6 6.8-6 7.7-3.4-.9-6-3.9-6-7.7V5l6-2.5z"/>
+                <path d="M7.5 10.2l1.7 1.7 3.5-3.6"/>
+              </svg>
+            </div>
+            <div>
+              <dt class="tnum" data-count-to="30" data-count-suffix="+">30+</dt>
+              <dd>Govt. &amp; enterprise clients</dd>
+            </div>
           </div>
           <div class="metric">
-            <dt class="tnum">500+</dt>
-            <dd>Gamo Code coding tests</dd>
+            <div class="metric-icon" aria-hidden="true">
+              <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M6.8 6.5L3.3 10l3.5 3.5M13.2 6.5L16.7 10l-3.5 3.5M11.2 4.5l-2.4 11"/>
+              </svg>
+            </div>
+            <div>
+              <dt class="tnum" data-count-to="500" data-count-suffix="+">500+</dt>
+              <dd>Gamo Code coding tests</dd>
+            </div>
           </div>
         </dl>
       </div>
@@ -165,7 +293,7 @@
     <!-- Government & Industry Backing -->
     <section class="partners" aria-label="Government and industry tie-ups">
       <div class="container partners-inner">
-        <p class="partners-label">Government and industry tie-ups</p>
+        <p class="partners-label">Government &amp; industry tie-ups</p>
         <div class="partners-marquee">
           <div class="partners-track">
             <ul class="partners-list">
@@ -273,113 +401,219 @@
       </div>
     </section>
 
-    <!-- Visual Course Carousel -->
+    <!-- Programs Catalog + Interactive Track Finder -->
     <section class="section programs" id="programs" aria-labelledby="programs-heading">
       <div class="container">
-        <div class="programs-head">
-          <h2 id="programs-heading">Programs</h2>
-          <div class="carousel-controls">
-            <p class="filter-count tnum" id="program-count" aria-live="polite">13 programs</p>
-            <button type="button" class="carousel-btn" id="carousel-prev" aria-label="Scroll programs left">
-              <svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M10 3.5L5.5 8 10 12.5"/>
-              </svg>
-            </button>
-            <button type="button" class="carousel-btn" id="carousel-next" aria-label="Scroll programs right">
-              <svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M6 3.5L10.5 8 6 12.5"/>
-              </svg>
-            </button>
+        <div class="section-head section-head--split reveal">
+          <div>
+            <p class="section-kicker">Accredited Curriculum</p>
+            <h2 id="programs-heading">13 career-focused tracks across AI, Python &amp; AR/VR.</h2>
           </div>
+          <p class="section-sub">
+            From 6-week sprints to 12-month Keltron PG Diplomas — every program is built around live labs, mentor code reviews and portfolio projects.
+          </p>
         </div>
 
-        <div class="filter-bar">
+        <!-- Interactive 2-Click Track Recommender -->
+        <div class="track-finder reveal" id="track-finder" aria-label="Find your recommended program">
+          <div class="finder-left">
+            <div class="finder-head">
+              <span class="finder-badge">Track Matcher</span>
+              <h3>Not sure which course fits you?</h3>
+            </div>
+            <div class="finder-groups">
+              <div class="finder-group">
+                <span class="finder-label">I am a</span>
+                <div class="finder-pills" role="group" aria-label="Current stage" data-finder-axis="stage">
+                  <button type="button" class="finder-pill" data-value="school">School student</button>
+                  <button type="button" class="finder-pill is-active" data-value="college">College student</button>
+                  <button type="button" class="finder-pill" data-value="graduate">Graduate</button>
+                  <button type="button" class="finder-pill" data-value="working">Working pro</button>
+                </div>
+              </div>
+              <div class="finder-group">
+                <span class="finder-label">Interested in</span>
+                <div class="finder-pills" role="group" aria-label="Interest area" data-finder-axis="goal">
+                  <button type="button" class="finder-pill is-active" data-value="ai">AI &amp; Data</button>
+                  <button type="button" class="finder-pill" data-value="xr">AR / VR / MR</button>
+                  <button type="button" class="finder-pill" data-value="python">Python Full Stack</button>
+                  <button type="button" class="finder-pill" data-value="internship">Internship</button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="finder-result" id="finder-result" aria-live="polite"></div>
+        </div>
+
+        <!-- Category Filter Bar -->
+        <div class="filter-bar reveal">
           <div class="segmented" id="program-filter" role="tablist" aria-label="Filter programs by track">
             <span class="segmented-thumb" aria-hidden="true"></span>
-            <button type="button" class="segmented-btn is-active" role="tab" aria-selected="true" data-filter="all">All</button>
-            <button type="button" class="segmented-btn" role="tab" aria-selected="false" data-filter="ai">AI &amp; ML</button>
-            <button type="button" class="segmented-btn" role="tab" aria-selected="false" data-filter="xr">AR &amp; VR</button>
-            <button type="button" class="segmented-btn" role="tab" aria-selected="false" data-filter="python">Python</button>
-            <button type="button" class="segmented-btn" role="tab" aria-selected="false" data-filter="junior">Junior</button>
-            <button type="button" class="segmented-btn" role="tab" aria-selected="false" data-filter="internship">Internships</button>
+            <button type="button" class="segmented-btn is-active" role="tab" aria-selected="true" data-filter="all">All <span class="tab-count tnum">13</span></button>
+            <button type="button" class="segmented-btn" role="tab" aria-selected="false" data-filter="ai">AI &amp; ML <span class="tab-count tnum">4</span></button>
+            <button type="button" class="segmented-btn" role="tab" aria-selected="false" data-filter="xr">AR &amp; VR <span class="tab-count tnum">5</span></button>
+            <button type="button" class="segmented-btn" role="tab" aria-selected="false" data-filter="python">Python <span class="tab-count tnum">2</span></button>
+            <button type="button" class="segmented-btn" role="tab" aria-selected="false" data-filter="junior">Junior <span class="tab-count tnum">1</span></button>
+            <button type="button" class="segmented-btn" role="tab" aria-selected="false" data-filter="internship">Internships <span class="tab-count tnum">1</span></button>
           </div>
+          <p class="filter-count tnum" id="program-count" aria-live="polite">Showing 6 featured of 13 programs</p>
         </div>
-      </div>
 
-      <div class="carousel-wrap">
-        <div class="course-carousel" id="program-carousel" tabindex="0" aria-label="Course catalog carousel"></div>
-      </div>
+        <!-- Visual Course Grid -->
+        <div class="course-grid" id="program-grid" aria-label="Course catalog"></div>
 
-      <div class="container">
-        <div class="carousel-progress" id="carousel-progress" aria-hidden="true">
-          <span class="carousel-progress-bar" id="carousel-progress-bar"></span>
+        <div class="programs-more" id="programs-more-wrap">
+          <button type="button" class="btn btn-secondary btn-expand" id="programs-expand-btn" aria-expanded="false">
+            <span id="programs-expand-label">Show all 13 programs</span>
+            <svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 6l4 4 4-4"/>
+            </svg>
+          </button>
         </div>
       </div>
     </section>
 
-    <!-- Live Orientation & Gamo Code (Anodized Charcoal Polarity Shift) -->
+    <!-- Live Orientation & Interactive Gamo Code (Deep Forest Obsidian Showcase) -->
     <section class="section orientation" id="orientation" aria-labelledby="orientation-heading">
+      <div class="orientation-glow" aria-hidden="true"></div>
       <div class="container">
-        <div class="section-head section-head--dark">
-          <h2 id="orientation-heading">Attend a live class<br class="desktop-br" /> before you enroll.</h2>
-          <p class="section-sub">
-            Every student and parent can join a free 60-minute hands-on orientation at any Netcom center or online.
-          </p>
+        <div class="orientation-hero reveal">
+          <div class="section-head--dark">
+            <div class="eyebrow-pill eyebrow-pill--dark">
+              <span class="pulse-dot" aria-hidden="true"></span>
+              <span>Free 60-Minute Hands-On Session</span>
+            </div>
+            <h2 id="orientation-heading">
+              Attend a <span class="text-mint">live class</span><br class="desktop-br" /> before you enroll.
+            </h2>
+            <p class="section-sub">
+              Every student and parent can join a free 60-minute hands-on orientation at any Netcom center or live online — experience our labs before committing.
+            </p>
+            <ul class="orientation-perks">
+              <li>
+                <svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.2 8.4l3 3L12.8 4.8"/></svg>
+                <span>Zero prior coding required</span>
+              </li>
+              <li>
+                <svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.2 8.4l3 3L12.8 4.8"/></svg>
+                <span>Parents warmly invited</span>
+              </li>
+              <li>
+                <svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.2 8.4l3 3L12.8 4.8"/></svg>
+                <span>In-center labs or live online</span>
+              </li>
+            </ul>
+            <div class="orientation-cta-row">
+              <button type="button" class="btn btn-mint btn-lg" data-open-sheet>
+                <span>Reserve your free seat</span>
+                <svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M3.5 8h9M8.5 4l4 4-4 4"/>
+                </svg>
+              </button>
+              <a href="https://wa.me/917845278333" target="_blank" rel="noopener noreferrer" class="btn btn-dark-ghost btn-lg inline-logo-btn">
+                <img src="assets/logos/whatsapp.svg" alt="" width="16" height="16" />
+                <span>Ask on WhatsApp</span>
+              </a>
+            </div>
+          </div>
+
+          <figure class="orientation-showcase">
+            <img
+              src="assets/courses/v5-post-dip-ai.jpg"
+              alt="Students collaborating on a live Python machine learning build inside a Netcom orientation workshop"
+              width="1280"
+              height="800"
+              loading="lazy"
+              decoding="async"
+            />
+            <figcaption class="orientation-showcase-bar">
+              <div class="osb-item">
+                <span class="osb-kicker">Duration</span>
+                <strong class="tnum">60 Minutes</strong>
+              </div>
+              <div class="osb-divider" aria-hidden="true"></div>
+              <div class="osb-item">
+                <span class="osb-kicker">Entry Fee</span>
+                <strong class="text-mint">100% Free</strong>
+              </div>
+              <div class="osb-divider" aria-hidden="true"></div>
+              <div class="osb-item">
+                <span class="osb-kicker">Locations</span>
+                <strong>6 Hubs + Online</strong>
+              </div>
+            </figcaption>
+          </figure>
         </div>
 
-        <ol class="timeline">
-          <li class="timeline-step">
-            <div class="timeline-track" aria-hidden="true">
-              <span class="timeline-dot"></span>
-              <span class="timeline-line"></span>
-            </div>
-            <div class="timeline-body">
+        <ol class="timeline reveal">
+          <li class="timeline-card">
+            <div class="timeline-card-top">
+              <span class="timeline-step-num tnum">01</span>
               <span class="timeline-time tnum">15 min</span>
-              <h3>Industry reality</h3>
-              <p>What hiring teams expect across AI, Python and spatial computing roles.</p>
             </div>
+            <div class="timeline-icon" aria-hidden="true">
+              <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 14.5l4.5-4.5 3.5 3.5L17 7.5M13 7.5h4v4"/>
+              </svg>
+            </div>
+            <h3>Industry reality</h3>
+            <p>What hiring teams actually expect across AI, Python and spatial computing roles today.</p>
           </li>
-          <li class="timeline-step">
-            <div class="timeline-track" aria-hidden="true">
-              <span class="timeline-dot"></span>
-              <span class="timeline-line"></span>
-            </div>
-            <div class="timeline-body">
+          <li class="timeline-card">
+            <div class="timeline-card-top">
+              <span class="timeline-step-num tnum">02</span>
               <span class="timeline-time tnum">25 min</span>
-              <h3>Live project build</h3>
-              <p>Watch an instructor write, run and explain a real working application from scratch.</p>
             </div>
+            <div class="timeline-icon" aria-hidden="true">
+              <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M6.8 6.5L3.3 10l3.5 3.5M13.2 6.5L16.7 10l-3.5 3.5M11.2 4.5l-2.4 11"/>
+              </svg>
+            </div>
+            <h3>Live project build</h3>
+            <p>Watch an instructor write, run and explain a real working application live from scratch.</p>
           </li>
-          <li class="timeline-step">
-            <div class="timeline-track" aria-hidden="true">
-              <span class="timeline-dot"></span>
-              <span class="timeline-line"></span>
-            </div>
-            <div class="timeline-body">
+          <li class="timeline-card">
+            <div class="timeline-card-top">
+              <span class="timeline-step-num tnum">03</span>
               <span class="timeline-time tnum">10 min</span>
-              <h3>Parent Q&amp;A</h3>
-              <p>Direct answers on Keltron certification, lab access, batch timings and fees.</p>
             </div>
+            <div class="timeline-icon" aria-hidden="true">
+              <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3.5 14.5V5.5A1.5 1.5 0 015 4h10a1.5 1.5 0 011.5 1.5v6A1.5 1.5 0 0115 13H7.5l-4 3v-1.5z"/>
+              </svg>
+            </div>
+            <h3>Parent Q&amp;A</h3>
+            <p>Direct answers on Keltron certification, lab equipment, batch timings and course fees.</p>
           </li>
-          <li class="timeline-step">
-            <div class="timeline-track" aria-hidden="true">
-              <span class="timeline-dot"></span>
-              <span class="timeline-line timeline-line--end"></span>
-            </div>
-            <div class="timeline-body">
+          <li class="timeline-card">
+            <div class="timeline-card-top">
+              <span class="timeline-step-num tnum">04</span>
               <span class="timeline-time tnum">10 min</span>
-              <h3>Course roadmap</h3>
-              <p>Match the right track and duration to your college semester or work schedule.</p>
             </div>
+            <div class="timeline-icon" aria-hidden="true">
+              <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="10" cy="10" r="7"/>
+                <path d="M12.8 7.2l-1.5 4.1-4.1 1.5 1.5-4.1 4.1-1.5z"/>
+              </svg>
+            </div>
+            <h3>Course roadmap</h3>
+            <p>Match the right track and duration to your college semester or work schedule.</p>
           </li>
         </ol>
 
-        <div class="gamo-band">
+        <!-- Interactive Gamo Code Showcase Bento -->
+        <div class="gamo-band reveal">
           <div class="gamo-copy">
-            <h3>Gamo Code and career preparation</h3>
+            <span class="gamo-kicker">Included with every batch</span>
+            <h3>Gamo Code &amp; career preparation</h3>
             <p>
-              Every enrolled batch includes access to 500+ structured Gamo Code coding tests alongside mock interviews, real-time project internships and college workshops.
+              Every enrolled student gets structured access to 500+ Gamo Code coding tests alongside mock interviews, real-time project internships and college workshops.
             </p>
+            <div class="gamo-highlights">
+              <span class="gamo-pill tnum"><strong>500+</strong> Coding Tests</span>
+              <span class="gamo-pill"><strong>Mock</strong> Interviews</span>
+              <span class="gamo-pill tnum"><strong>150+</strong> Hiring Partners</span>
+            </div>
             <ul class="dark-stack" aria-label="Tools covered in live orientations and practice labs">
               <li><img src="assets/logos/python.svg" alt="Python" title="Python" width="20" height="20" /></li>
               <li><img src="assets/logos/vscode.svg" alt="VS Code" title="VS Code" width="20" height="20" /></li>
@@ -391,10 +625,30 @@
               <li><img src="assets/logos/github-light.svg" alt="GitHub" title="GitHub" width="20" height="20" /></li>
             </ul>
           </div>
-          <div class="gamo-action">
-            <button type="button" class="btn btn-light" data-open-sheet>
-              Reserve a free orientation
-            </button>
+
+          <div class="gamo-preview" aria-label="Interactive Gamo Code lab challenge preview">
+            <div class="gamo-win-bar">
+              <div class="gamo-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+              <div class="gamo-tabs" id="gamo-tabs" role="tablist" aria-label="Preview Gamo Code challenge track">
+                <button type="button" class="gamo-tab is-active" role="tab" aria-selected="true" data-gamo="ai">Python AI</button>
+                <button type="button" class="gamo-tab" role="tab" aria-selected="false" data-gamo="data">Data ML</button>
+                <button type="button" class="gamo-tab" role="tab" aria-selected="false" data-gamo="xr">Unity C#</button>
+              </div>
+            </div>
+            <div class="gamo-win-body">
+              <div class="gamo-meta-row">
+                <span class="gamo-file" id="gamo-file">predict_pipeline.py</span>
+                <span class="gamo-level" id="gamo-level">Lab Assessment #142</span>
+              </div>
+              <pre class="gamo-code"><code id="gamo-code-block"></code></pre>
+              <div class="gamo-status">
+                <span class="gamo-pass">
+                  <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.2 8.4l3 3L12.8 4.8"/></svg>
+                  <span id="gamo-pass-text">12 / 12 test cases passed</span>
+                </span>
+                <span class="gamo-time tnum" id="gamo-time-text">18 ms &middot; Verified</span>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -403,14 +657,17 @@
     <!-- Six Accredited Centers -->
     <section class="section centers" id="centers" aria-labelledby="centers-heading">
       <div class="container">
-        <div class="section-head section-head--centers">
-          <h2 id="centers-heading">Six centers across<br class="desktop-br" /> Tamil&nbsp;Nadu and Kerala.</h2>
+        <div class="section-head section-head--centers reveal">
+          <div>
+            <p class="section-kicker">Tamil Nadu &amp; Kerala Network</p>
+            <h2 id="centers-heading">Six centers across<br class="desktop-br" /> Tamil&nbsp;Nadu and Kerala.</h2>
+          </div>
           <p class="section-sub">
-            Select any pin on the map or pick a city to inspect labs and directions.
+            Select any pin on the map or pick a city below to inspect Keltron center codes, lab tools and Google Maps directions.
           </p>
         </div>
 
-        <div class="centers-layout">
+        <div class="centers-layout reveal">
           <div class="center-map-card">
             <div class="map-compass" aria-hidden="true">
               <svg viewBox="0 0 24 14" width="12" height="8" fill="none">
@@ -422,10 +679,10 @@
             <svg class="center-map-svg" id="center-map-svg" viewBox="-26 -42 560 564" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Interactive map of Netcom centers in Tamil Nadu and Kerala">
               <defs>
                 <filter id="peninsula-shadow" x="-12%" y="-12%" width="124%" height="124%">
-                  <feDropShadow dx="0" dy="2" stdDeviation="3.5" flood-color="#1E3A52" flood-opacity="0.11" />
+                  <feDropShadow dx="0" dy="3" stdDeviation="4.5" flood-color="#0F3522" flood-opacity="0.12" />
                 </filter>
                 <filter id="pill-shadow" x="-20%" y="-35%" width="140%" height="180%">
-                  <feDropShadow dx="0" dy="1.5" stdDeviation="2.2" flood-color="#0F1B26" flood-opacity="0.12" />
+                  <feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-color="#071911" flood-opacity="0.14" />
                 </filter>
               </defs>
 
@@ -452,6 +709,14 @@
                 <path class="map-state is-active-state" data-state="tamil-nadu" d="M374.1,340.8 374.9,345.6 383.3,353.4 373.3,346.9 367.0,346.4 367.4,343.5 374.1,340.8Z M429.4,31.2 434.8,34.7 441.4,35.4 446.5,42.8 446.9,38.5 447.8,43.0 447.6,37.4 448.9,49.9 446.1,54.1 448.1,52.7 443.2,69.1 441.9,84.4 440.8,81.4 442.3,86.6 437.3,101.2 435.9,99.2 437.3,101.5 435.3,109.3 427.6,119.8 428.1,116.7 425.2,118.7 428.5,117.9 424.6,124.9 419.9,127.5 424.4,125.0 412.2,148.1 409.4,146.4 404.8,150.7 403.3,146.2 405.8,144.8 402.6,145.5 400.7,142.4 398.0,145.6 402.1,145.9 400.6,148.5 404.0,151.8 402.5,153.1 400.9,150.8 399.2,153.7 401.9,153.1 404.2,156.2 405.8,154.1 406.0,156.8 408.1,155.6 409.5,157.9 406.3,176.0 410.2,190.3 412.2,191.2 412.8,199.6 409.8,200.2 413.0,200.1 413.4,219.3 404.5,218.5 405.5,221.7 402.4,222.1 405.3,226.3 410.1,227.3 410.4,231.3 413.1,231.3 415.4,269.1 405.6,271.1 408.5,270.4 406.3,268.3 407.9,269.0 397.7,267.9 396.9,264.5 395.9,267.9 391.4,268.3 405.0,270.8 389.6,268.8 394.1,266.9 391.0,265.6 389.6,267.8 384.4,266.2 388.4,268.6 379.4,267.9 373.0,271.9 368.0,280.7 370.8,288.5 350.1,314.1 344.1,328.9 353.9,341.6 365.3,344.3 339.6,347.0 339.3,345.2 339.3,347.1 330.9,351.1 326.7,350.8 326.7,353.4 320.9,355.4 314.1,355.6 314.4,354.0 305.5,358.2 297.9,363.6 291.2,373.7 290.4,382.0 293.4,380.6 295.7,383.6 291.1,384.0 286.6,390.6 286.0,396.0 288.8,395.1 286.4,395.2 288.2,391.7 289.0,395.2 288.4,402.3 283.9,407.4 283.8,411.5 264.8,420.5 260.3,425.9 248.2,428.8 246.4,433.2 229.4,429.9 213.1,416.9 218.1,415.8 216.3,410.9 221.7,406.5 220.0,402.4 224.0,402.1 225.7,399.2 217.8,384.4 222.1,381.6 224.0,375.0 216.1,364.2 224.8,354.5 225.9,343.6 235.2,328.4 231.9,326.2 231.2,321.2 230.1,323.5 228.6,321.3 224.7,323.4 217.5,320.4 223.5,306.9 221.3,299.1 225.5,294.0 220.1,284.5 224.9,283.1 226.8,276.0 224.4,275.0 222.1,266.1 218.3,265.8 204.4,275.9 193.5,269.5 194.2,248.2 192.4,245.1 197.3,244.9 196.0,241.7 199.1,234.5 193.3,227.7 181.1,223.2 185.3,215.2 191.6,214.1 187.5,214.1 187.6,208.6 184.1,206.9 186.7,202.3 184.6,200.5 179.2,203.9 169.4,202.6 166.9,204.3 166.4,200.6 173.2,196.0 173.1,191.6 166.5,189.4 163.8,185.6 151.5,183.7 150.4,175.9 153.7,173.8 155.3,175.9 159.4,174.6 170.6,166.1 174.6,172.6 188.1,172.5 194.7,175.2 194.2,169.7 199.3,159.8 203.6,161.1 206.8,158.3 214.4,165.0 214.0,161.3 224.0,158.4 236.9,162.2 241.6,148.8 254.7,148.3 262.1,135.8 258.7,131.2 241.5,129.8 240.1,125.8 250.5,117.2 251.8,108.6 248.2,109.3 250.5,107.0 247.8,102.7 249.3,95.3 259.5,94.8 264.5,85.8 263.4,82.3 266.3,80.5 273.5,79.1 272.5,83.4 275.0,81.2 278.0,85.2 280.1,81.4 282.4,81.7 287.7,87.0 295.0,88.3 295.5,91.1 292.7,93.6 298.1,92.8 305.7,98.7 311.9,98.7 312.1,95.0 316.0,92.1 314.1,89.6 318.7,93.2 318.5,88.9 325.8,76.0 323.5,71.6 326.2,68.7 329.3,69.7 329.9,65.9 342.5,63.7 342.9,68.6 346.0,68.7 343.7,67.5 345.2,65.1 350.1,64.4 356.5,69.0 362.5,69.5 367.3,60.1 370.8,59.6 373.8,62.9 377.1,60.5 376.7,58.0 382.2,56.2 382.2,49.3 378.6,47.7 381.7,46.3 390.3,47.1 393.5,52.0 399.9,49.3 401.4,54.8 403.5,53.6 405.4,55.7 408.2,53.2 403.7,50.0 418.5,45.3 421.1,36.8 426.5,34.3 423.2,31.2 429.4,31.2Z" />
               </g>
 
+              <!-- Subtle connecting network corridors linking the 6 hubs -->
+              <g class="map-network" aria-hidden="true">
+                <path d="M441.8,68.0 Q320,120 204.8,216.3" />
+                <path d="M204.8,216.3 Q245,305 259.8,386.2" />
+                <path d="M204.8,216.3 Q175,252 155.2,291.7" />
+                <path d="M155.2,291.7 L172.2,321.1 L203.6,401.1 L259.8,386.2" />
+              </g>
+
               <!-- Cartographic orientation labels -->
               <g class="map-labels" aria-hidden="true">
                 <text class="map-neighbor-label" x="158" y="28" text-anchor="middle">KARNATAKA</text>
@@ -475,6 +740,7 @@
               <g class="map-pins">
                 <g class="map-pin" data-id="chennai" role="button" tabindex="0" aria-label="Select Chennai branch" aria-pressed="false">
                   <circle class="map-pin-hit" cx="441.8" cy="68.0" r="20" />
+                  <circle class="map-pin-pulse" cx="441.8" cy="68.0" r="15" />
                   <circle class="map-pin-halo" cx="441.8" cy="68.0" r="14" />
                   <circle class="map-pin-ring" cx="441.8" cy="68.0" r="6" />
                   <circle class="map-pin-core" cx="441.8" cy="68.0" r="2.8" />
@@ -483,6 +749,7 @@
                 </g>
                 <g class="map-pin" data-id="tirunelveli" role="button" tabindex="0" aria-label="Select Tirunelveli branch" aria-pressed="false">
                   <circle class="map-pin-hit" cx="259.8" cy="386.2" r="20" />
+                  <circle class="map-pin-pulse" cx="259.8" cy="386.2" r="15" />
                   <circle class="map-pin-halo" cx="259.8" cy="386.2" r="14" />
                   <circle class="map-pin-ring" cx="259.8" cy="386.2" r="6" />
                   <circle class="map-pin-core" cx="259.8" cy="386.2" r="2.8" />
@@ -491,6 +758,7 @@
                 </g>
                 <g class="map-pin" data-id="trivandrum" role="button" tabindex="0" aria-label="Select Thiruvananthapuram branch" aria-pressed="false">
                   <circle class="map-pin-hit" cx="203.6" cy="401.1" r="20" />
+                  <circle class="map-pin-pulse" cx="203.6" cy="401.1" r="15" />
                   <circle class="map-pin-halo" cx="203.6" cy="401.1" r="14" />
                   <circle class="map-pin-ring" cx="203.6" cy="401.1" r="6" />
                   <circle class="map-pin-core" cx="203.6" cy="401.1" r="2.8" />
@@ -499,6 +767,7 @@
                 </g>
                 <g class="map-pin" data-id="ernakulam" role="button" tabindex="0" aria-label="Select Ernakulam branch" aria-pressed="false">
                   <circle class="map-pin-hit" cx="155.2" cy="291.7" r="20" />
+                  <circle class="map-pin-pulse" cx="155.2" cy="291.7" r="15" />
                   <circle class="map-pin-halo" cx="155.2" cy="291.7" r="14" />
                   <circle class="map-pin-ring" cx="155.2" cy="291.7" r="6" />
                   <circle class="map-pin-core" cx="155.2" cy="291.7" r="2.8" />
@@ -507,6 +776,7 @@
                 </g>
                 <g class="map-pin" data-id="kottayam" role="button" tabindex="0" aria-label="Select Kottayam branch" aria-pressed="false">
                   <circle class="map-pin-hit" cx="172.2" cy="321.1" r="20" />
+                  <circle class="map-pin-pulse" cx="172.2" cy="321.1" r="15" />
                   <circle class="map-pin-halo" cx="172.2" cy="321.1" r="14" />
                   <circle class="map-pin-ring" cx="172.2" cy="321.1" r="6" />
                   <circle class="map-pin-core" cx="172.2" cy="321.1" r="2.8" />
@@ -515,6 +785,7 @@
                 </g>
                 <g class="map-pin is-active" data-id="coimbatore" role="button" tabindex="0" aria-label="Select Coimbatore branch" aria-pressed="true">
                   <circle class="map-pin-hit" cx="204.8" cy="216.3" r="20" />
+                  <circle class="map-pin-pulse" cx="204.8" cy="216.3" r="15" />
                   <circle class="map-pin-halo" cx="204.8" cy="216.3" r="14" />
                   <circle class="map-pin-ring" cx="204.8" cy="216.3" r="6" />
                   <circle class="map-pin-core" cx="204.8" cy="216.3" r="2.8" />
@@ -533,94 +804,110 @@
             <div class="center-pills" id="center-list" role="tablist" aria-label="Netcom branch locations"></div>
 
             <div class="center-panel" id="center-panel" role="tabpanel" aria-live="polite">
-            <div class="center-panel-inner" id="center-panel-inner">
-              <div class="center-panel-top">
-                <div>
-                  <p class="center-kicker" id="center-area">Siddhapudur, Coimbatore</p>
-                  <h3 class="center-name" id="center-title">Netcom Coimbatore</h3>
+              <div class="center-panel-inner" id="center-panel-inner">
+                <div class="center-panel-top">
+                  <div>
+                    <p class="center-kicker" id="center-area">Siddhapudur, Coimbatore</p>
+                    <h3 class="center-name" id="center-title">Netcom Coimbatore</h3>
+                  </div>
+                  <img
+                    src="assets/img/netcom-mark.png"
+                    alt=""
+                    class="center-badge-logo"
+                    id="center-badge-logo"
+                    width="188"
+                    height="100"
+                  />
                 </div>
-                <img
-                  src="assets/img/netcom-mark.png"
-                  alt=""
-                  class="center-badge-logo"
-                  id="center-badge-logo"
-                  width="188"
-                  height="100"
-                />
-              </div>
 
-              <p class="center-address" id="center-address">
-                Basmathi Complex, 164 South Street, Siddhapudur, Balaji Nagar, Pappanaickenpalayam, Coimbatore, Tamil&nbsp;Nadu 641044
-              </p>
+                <div class="center-tags" id="center-tags"></div>
 
-              <dl class="center-meta">
-                <div class="center-meta-row">
-                  <dt>Tracks</dt>
-                  <dd id="center-tracks">Python Full Stack, AI/ML Diplomas, Data Analysis and AR/VR</dd>
-                </div>
-                <div class="center-meta-row">
-                  <dt>Tools</dt>
-                  <dd class="center-tools-row" id="center-tools"></dd>
-                </div>
-                <div class="center-meta-row">
-                  <dt>Helpline</dt>
-                  <dd class="tnum"><a href="tel:+917845278333" id="center-phone">+91 78452 78333</a></dd>
-                </div>
-                <div class="center-meta-row">
-                  <dt>Email</dt>
-                  <dd><a href="mailto:support@ncpli.com" id="center-email">support@ncpli.com</a></dd>
-                </div>
-              </dl>
+                <p class="center-address" id="center-address">
+                  Basmathi Complex, 164 South Street, Siddhapudur, Balaji Nagar, Pappanaickenpalayam, Coimbatore, Tamil&nbsp;Nadu 641044
+                </p>
 
-              <div class="center-actions">
-                <button type="button" class="btn btn-primary" id="center-book-btn" data-open-sheet data-center="Coimbatore (Siddhapudur)">
-                  Book a visit
-                </button>
-                <a
-                  href="https://maps.google.com/?q=Basmathi+Complex+164+South+Street+Siddhapudur+Coimbatore+641044"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="link-quiet inline-logo-link"
-                  id="center-maps-link"
-                >
-                  <img src="assets/logos/googlemaps-color.svg" alt="" class="inline-icon inline-icon--pin" width="12" height="17" />
-                  <span>Open in Maps</span>
-                </a>
-                <a
-                  href="https://wa.me/917845278333"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="link-quiet inline-logo-link"
-                  id="center-wa-link"
-                >
-                  <img src="assets/logos/whatsapp.svg" alt="" class="inline-icon" width="16" height="16" />
-                  <span>WhatsApp</span>
-                </a>
+                <dl class="center-meta">
+                  <div class="center-meta-row">
+                    <dt>Tracks</dt>
+                    <dd id="center-tracks">Python Full Stack, AI/ML Diplomas, Data Analysis and AR/VR</dd>
+                  </div>
+                  <div class="center-meta-row">
+                    <dt>Tools</dt>
+                    <dd class="center-tools-row" id="center-tools"></dd>
+                  </div>
+                  <div class="center-meta-row">
+                    <dt>Helpline</dt>
+                    <dd class="tnum"><a href="tel:+917845278333" id="center-phone">+91 78452 78333</a></dd>
+                  </div>
+                  <div class="center-meta-row">
+                    <dt>Email</dt>
+                    <dd><a href="mailto:support@ncpli.com" id="center-email">support@ncpli.com</a></dd>
+                  </div>
+                </dl>
+
+                <div class="center-actions">
+                  <button type="button" class="btn btn-primary" id="center-book-btn" data-open-sheet data-center="Coimbatore (Siddhapudur)">
+                    <span>Book a visit</span>
+                    <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M3.5 8h9M8.5 4l4 4-4 4"/>
+                    </svg>
+                  </button>
+                  <a
+                    href="https://maps.google.com/?q=Basmathi+Complex+164+South+Street+Siddhapudur+Coimbatore+641044"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="center-link-pill inline-logo-link"
+                    id="center-maps-link"
+                  >
+                    <img src="assets/logos/googlemaps-color.svg" alt="" class="inline-icon inline-icon--pin" width="12" height="17" />
+                    <span>Open in Maps</span>
+                  </a>
+                  <a
+                    href="https://wa.me/917845278333"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="center-link-pill inline-logo-link"
+                    id="center-wa-link"
+                  >
+                    <img src="assets/logos/whatsapp.svg" alt="" class="inline-icon" width="16" height="16" />
+                    <span>WhatsApp</span>
+                  </a>
+                </div>
               </div>
             </div>
-          </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Student Voices (Editorial Quote Stage + Interactive Switcher) -->
+    <!-- Student Voices (Editorial Quote Stage + Rich Social Proof) -->
     <section class="section voices" id="voices" aria-labelledby="voices-heading">
       <div class="container">
-        <div class="voices-head">
-          <h2 id="voices-heading">From our students.</h2>
+        <div class="voices-head reveal">
+          <div>
+            <p class="section-kicker">Verified Student Reviews</p>
+            <h2 id="voices-heading">From our students.</h2>
+          </div>
           <div class="voices-score" aria-label="4.8 out of 5 average across over 1,000 student ratings">
-            <img src="assets/logos/google.svg" alt="" width="18" height="18" />
-            <strong class="tnum">4.8 / 5</strong>
-            <span class="tnum">across 1,000+ ratings</span>
+            <img src="assets/logos/google.svg" alt="" width="20" height="20" />
+            <div class="voices-score-copy">
+              <div class="voices-score-top">
+                <strong class="tnum">4.8 / 5</strong>
+                <span class="stars-row" aria-hidden="true">&#9733;&#9733;&#9733;&#9733;&#9733;</span>
+              </div>
+              <span class="tnum">across 1,000+ Google ratings</span>
+            </div>
           </div>
         </div>
 
-        <div class="voice-stage" id="voice-stage">
+        <div class="voice-stage reveal" id="voice-stage">
           <div class="voice-stage-top">
-            <svg class="voice-mark" viewBox="0 0 32 24" width="28" height="21" fill="currentColor" aria-hidden="true">
-              <path d="M12.8 0C5.6 1.8 0 8.1 0 15.8 0 20.6 3.1 24 7.4 24c3.9 0 6.8-2.9 6.8-6.7 0-3.5-2.5-6.2-6-6.5.4-3.7 2.8-6.8 6.4-8.1L12.8 0zm17.4 0C23 1.8 17.4 8.1 17.4 15.8c0 4.8 3.1 8.2 7.4 8.2 3.9 0 6.8-2.9 6.8-6.7 0-3.5-2.5-6.2-6-6.5.4-3.7 2.8-6.8 6.4-8.1L30.2 0z"/>
-            </svg>
+            <div class="voice-stage-left">
+              <svg class="voice-mark" viewBox="0 0 32 24" width="28" height="21" fill="currentColor" aria-hidden="true">
+                <path d="M12.8 0C5.6 1.8 0 8.1 0 15.8 0 20.6 3.1 24 7.4 24c3.9 0 6.8-2.9 6.8-6.7 0-3.5-2.5-6.2-6-6.5.4-3.7 2.8-6.8 6.4-8.1L12.8 0zm17.4 0C23 1.8 17.4 8.1 17.4 15.8c0 4.8 3.1 8.2 7.4 8.2 3.9 0 6.8-2.9 6.8-6.7 0-3.5-2.5-6.2-6-6.5.4-3.7 2.8-6.8 6.4-8.1L30.2 0z"/>
+              </svg>
+              <span class="voice-track-pill" id="voice-track">Building apps in class</span>
+            </div>
             <div class="voice-controls">
               <button type="button" class="voice-nav-btn" id="voice-prev" aria-label="Previous student review">
                 <svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
@@ -642,13 +929,14 @@
 
             <div class="voice-stage-foot">
               <div class="voice-author">
-                <span class="voice-monogram voice-monogram--stage" id="voice-initial" aria-hidden="true">H</span>
+                <span class="voice-monogram voice-monogram--stage tone-emerald" id="voice-initial" aria-hidden="true">H</span>
                 <div>
                   <strong id="voice-name">Harish</strong>
                   <span id="voice-role">Netcom Student</span>
                 </div>
               </div>
               <div class="voice-source">
+                <span class="stars-row stars-row--sm" aria-hidden="true">&#9733;&#9733;&#9733;&#9733;&#9733;</span>
                 <img src="assets/logos/google.svg" alt="" width="15" height="15" />
                 <span>Verified Google review</span>
               </div>
@@ -656,61 +944,140 @@
           </div>
         </div>
 
-        <div class="voice-tabs" id="voice-tabs" role="tablist" aria-label="Select student testimonial">
+        <div class="voice-tabs reveal" id="voice-tabs" role="tablist" aria-label="Select student testimonial">
           <button type="button" class="voice-tab is-active" role="tab" aria-selected="true" data-voice="0">
             <span class="voice-tab-bar" aria-hidden="true"></span>
-            <span class="voice-monogram" aria-hidden="true">H</span>
-            <span class="voice-tab-text">
-              <strong>Harish</strong>
-              <span>Building apps in class</span>
-            </span>
+            <div class="voice-tab-top">
+              <span class="voice-monogram tone-emerald" aria-hidden="true">H</span>
+              <span class="voice-tab-text">
+                <strong>Harish</strong>
+                <span>Building apps in class</span>
+              </span>
+            </div>
+            <p class="voice-tab-snippet">&ldquo;Showing applications and building applications as I learn is very helpful...&rdquo;</p>
           </button>
           <button type="button" class="voice-tab" role="tab" aria-selected="false" data-voice="1">
             <span class="voice-tab-bar" aria-hidden="true"></span>
-            <span class="voice-monogram" aria-hidden="true">J</span>
-            <span class="voice-tab-text">
-              <strong>Jayakrishnan</strong>
-              <span>Zero coding to labs</span>
-            </span>
+            <div class="voice-tab-top">
+              <span class="voice-monogram tone-teal" aria-hidden="true">J</span>
+              <span class="voice-tab-text">
+                <strong>Jayakrishnan</strong>
+                <span>Zero coding to labs</span>
+              </span>
+            </div>
+            <p class="voice-tab-snippet">&ldquo;The lab having proper equipment helps me learn much quicker...&rdquo;</p>
           </button>
           <button type="button" class="voice-tab" role="tab" aria-selected="false" data-voice="2">
             <span class="voice-tab-bar" aria-hidden="true"></span>
-            <span class="voice-monogram" aria-hidden="true">R</span>
-            <span class="voice-tab-text">
-              <strong>Roshna</strong>
-              <span>Diploma in AI</span>
-            </span>
+            <div class="voice-tab-top">
+              <span class="voice-monogram tone-amber" aria-hidden="true">R</span>
+              <span class="voice-tab-text">
+                <strong>Roshna</strong>
+                <span>Diploma in AI</span>
+              </span>
+            </div>
+            <p class="voice-tab-snippet">&ldquo;The classes are well organised and very informative for a beginner.&rdquo;</p>
           </button>
         </div>
+
+        <ul class="trust-strip reveal" aria-label="Key learning assurances">
+          <li>
+            <span class="trust-icon" aria-hidden="true">
+              <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="14" height="10" rx="2"/><path d="M7 17h6M10 14v3"/></svg>
+            </span>
+            <div>
+              <strong>Dedicated classroom workstations</strong>
+              <span>Every learner builds on real lab hardware &amp; VR rigs</span>
+            </div>
+          </li>
+          <li>
+            <span class="trust-icon" aria-hidden="true">
+              <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="7.5" r="2.8"/><path d="M2.8 16c.6-2.4 2.4-3.7 4.7-3.7s4.1 1.3 4.7 3.7"/><circle cx="13.8" cy="8.2" r="2.1"/><path d="M13.5 12.6c1.8.2 3.2 1.3 3.7 3.4"/></svg>
+            </span>
+            <div>
+              <strong>Parent-transparent admissions</strong>
+              <span>Meet faculty &amp; inspect the syllabus at a free demo first</span>
+            </div>
+          </li>
+          <li>
+            <span class="trust-icon" aria-hidden="true">
+              <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2.5l6 2.5v4.8c0 3.8-2.6 6.8-6 7.7-3.4-.9-6-3.9-6-7.7V5l6-2.5z"/><path d="M7.5 10.2l1.7 1.7 3.5-3.6"/></svg>
+            </span>
+            <div>
+              <strong>Keltron Govt. certification</strong>
+              <span>Verified credentials backed by a Kerala Govt. undertaking</span>
+            </div>
+          </li>
+        </ul>
       </div>
     </section>
 
     <!-- Our Honourable Clients (All 13 Verified Institutional Emblems) -->
     <section class="section clients" id="clients" aria-labelledby="clients-heading">
       <div class="container">
-        <div class="section-head section-head--split">
-          <h2 id="clients-heading">Our Honourable Clients.</h2>
+        <div class="section-head section-head--split reveal">
+          <div>
+            <p class="section-kicker">Government &amp; Institutional Trust</p>
+            <h2 id="clients-heading">Our Honourable Clients.</h2>
+          </div>
           <p class="section-sub">
             Government departments, public banks, universities and education boards partnered with Netcom since 2004.
           </p>
         </div>
 
-        <ul class="clients-gallery" aria-label="Honourable clients and government institutions">
-          <li class="client-seal"><img src="assets/clients/clean/client-03.png" alt="Reserve Bank of India" title="Reserve Bank of India" class="client-img--crest" /></li>
-          <li class="client-seal"><img src="assets/clients/clean/client-02.png" alt="Ministry of Human Resource Development, Government of India" title="MHRD, Government of India" class="client-img--crest" /></li>
-          <li class="client-seal"><img src="assets/clients/clean/client-10.png" alt="Anna University" title="Anna University" class="client-img--crest" /></li>
-          <li class="client-seal"><img src="assets/clients/clean/client-11.png" alt="KELTRON, Government of Kerala Undertaking" title="KELTRON" class="client-img--wide" /></li>
-          <li class="client-seal"><img src="assets/clients/clean/client-06.png" alt="Tamilnad Mercantile Bank" title="Tamilnad Mercantile Bank" class="client-img--wide" /></li>
-
-          <li class="client-seal"><img src="assets/clients/clean/client-13.png" alt="SCERT Tamil Nadu, Chennai" title="SCERT Tamil Nadu" class="client-img--crest" /></li>
-          <li class="client-seal"><img src="assets/clients/clean/client-05.png" alt="Sarva Shiksha Abhiyan, Education for All" title="Sarva Shiksha Abhiyan" class="client-img--wide" /></li>
-          <li class="client-seal"><img src="assets/clients/clean/client-09.png" alt="Tamil Nadu Adi Dravidar and Tribal Welfare Department" title="TN Adi Dravidar and Tribal Welfare Dept." class="client-img--tall" /></li>
-          <li class="client-seal"><img src="assets/clients/clean/client-01.png" alt="Coimbatore City Municipal Corporation" title="Coimbatore City Municipal Corporation" class="client-img--crest" /></li>
-
-          <li class="client-seal"><img src="assets/clients/clean/client-08.png" alt="Tirunelveli Municipal Corporation" title="Tirunelveli Municipal Corporation" class="client-img--medium" /></li>
-          <li class="client-seal"><img src="assets/clients/clean/client-07.png" alt="Thanjavur City Municipal Corporation" title="Thanjavur City Municipal Corporation" class="client-img--crest" /></li>
-          <li class="client-seal"><img src="assets/clients/clean/client-12.png" alt="Board of Secondary Education, Odisha" title="Board of Secondary Education, Odisha" class="client-img--crest" /></li>
-          <li class="client-seal"><img src="assets/clients/clean/client-04.png" alt="Educate For Eternity Schools" title="Educate For Eternity" class="client-img--medium" /></li>
+        <ul class="clients-gallery reveal" aria-label="Honourable clients and government institutions">
+          <li class="client-seal">
+            <div class="client-seal-img"><img src="assets/clients/clean/client-03.png" alt="Reserve Bank of India" class="client-img--crest" loading="lazy" decoding="async" /></div>
+            <span>Reserve Bank of India</span>
+          </li>
+          <li class="client-seal">
+            <div class="client-seal-img"><img src="assets/clients/clean/client-02.png" alt="Ministry of Human Resource Development, Government of India" class="client-img--crest" loading="lazy" decoding="async" /></div>
+            <span>MHRD, Govt. of India</span>
+          </li>
+          <li class="client-seal">
+            <div class="client-seal-img"><img src="assets/clients/clean/client-10.png" alt="Anna University" class="client-img--crest" loading="lazy" decoding="async" /></div>
+            <span>Anna University</span>
+          </li>
+          <li class="client-seal">
+            <div class="client-seal-img"><img src="assets/clients/clean/client-11.png" alt="KELTRON, Government of Kerala Undertaking" class="client-img--wide" loading="lazy" decoding="async" /></div>
+            <span>KELTRON</span>
+          </li>
+          <li class="client-seal">
+            <div class="client-seal-img"><img src="assets/clients/clean/client-06.png" alt="Tamilnad Mercantile Bank" class="client-img--wide" loading="lazy" decoding="async" /></div>
+            <span>Tamilnad Mercantile Bank</span>
+          </li>
+          <li class="client-seal">
+            <div class="client-seal-img"><img src="assets/clients/clean/client-13.png" alt="SCERT Tamil Nadu, Chennai" class="client-img--crest" loading="lazy" decoding="async" /></div>
+            <span>SCERT Tamil Nadu</span>
+          </li>
+          <li class="client-seal">
+            <div class="client-seal-img"><img src="assets/clients/clean/client-05.png" alt="Sarva Shiksha Abhiyan, Education for All" class="client-img--wide" loading="lazy" decoding="async" /></div>
+            <span>Sarva Shiksha Abhiyan</span>
+          </li>
+          <li class="client-seal">
+            <div class="client-seal-img"><img src="assets/clients/clean/client-09.png" alt="Tamil Nadu Adi Dravidar and Tribal Welfare Department" class="client-img--tall" loading="lazy" decoding="async" /></div>
+            <span>TN Adi Dravidar Welfare</span>
+          </li>
+          <li class="client-seal">
+            <div class="client-seal-img"><img src="assets/clients/clean/client-01.png" alt="Coimbatore City Municipal Corporation" class="client-img--crest" loading="lazy" decoding="async" /></div>
+            <span>Coimbatore Corporation</span>
+          </li>
+          <li class="client-seal">
+            <div class="client-seal-img"><img src="assets/clients/clean/client-08.png" alt="Tirunelveli Municipal Corporation" class="client-img--medium" loading="lazy" decoding="async" /></div>
+            <span>Tirunelveli Corporation</span>
+          </li>
+          <li class="client-seal">
+            <div class="client-seal-img"><img src="assets/clients/clean/client-07.png" alt="Thanjavur City Municipal Corporation" class="client-img--crest" loading="lazy" decoding="async" /></div>
+            <span>Thanjavur Corporation</span>
+          </li>
+          <li class="client-seal">
+            <div class="client-seal-img"><img src="assets/clients/clean/client-12.png" alt="Board of Secondary Education, Odisha" class="client-img--crest" loading="lazy" decoding="async" /></div>
+            <span>BSE Odisha</span>
+          </li>
+          <li class="client-seal">
+            <div class="client-seal-img"><img src="assets/clients/clean/client-04.png" alt="Educate For Eternity Schools" class="client-img--medium" loading="lazy" decoding="async" /></div>
+            <span>Educate For Eternity</span>
+          </li>
         </ul>
       </div>
     </section>
@@ -718,68 +1085,116 @@
     <!-- About, Products, Services, Recognition & Careers -->
     <section class="section about" id="about" aria-labelledby="about-heading">
       <div class="container">
-        <div class="about-grid">
+        <div class="about-grid reveal">
           <div class="about-story">
+            <p class="section-kicker">Established 2004 &middot; Tirunelveli Head Office</p>
             <h2 id="about-heading">Practical IT education and enterprise solutions since 2004.</h2>
             <p>
               Netcom Computers Pvt. Ltd. was established in 2004 in Tirunelveli and has grown into an accredited training, e-content and software organization serving students, schools and government institutions across Tamil&nbsp;Nadu and Kerala.
             </p>
             <dl class="about-stats" aria-label="Company scale">
-              <div><dt class="tnum">100+</dt><dd>Team members</dd></div>
-              <div><dt class="tnum">25+</dt><dd>Major projects</dd></div>
-              <div><dt class="tnum">150+</dt><dd>Hiring companies</dd></div>
+              <div class="about-stat-card">
+                <dt class="tnum" data-count-to="100" data-count-suffix="+">100+</dt>
+                <dd>Team members</dd>
+              </div>
+              <div class="about-stat-card">
+                <dt class="tnum" data-count-to="25" data-count-suffix="+">25+</dt>
+                <dd>Major projects</dd>
+              </div>
+              <div class="about-stat-card">
+                <dt class="tnum" data-count-to="150" data-count-suffix="+">150+</dt>
+                <dd>Hiring companies</dd>
+              </div>
             </dl>
+            <div class="about-photo-strip">
+              <figure class="about-photo">
+                <img src="assets/courses/v5-pgd-ai.jpg" alt="Netcom AI training laboratory" width="1280" height="800" loading="lazy" decoding="async" />
+                <figcaption>Hands-On AI Workstations</figcaption>
+              </figure>
+              <figure class="about-photo">
+                <img src="assets/courses/internships.jpg" alt="Netcom real-time project team collaboration" width="1280" height="854" loading="lazy" decoding="async" />
+                <figcaption>Real-Time Project Delivery</figcaption>
+              </figure>
+            </div>
           </div>
 
           <div class="about-roles">
             <div class="roles-head">
-              <h3>Open positions</h3>
+              <div class="roles-title-wrap">
+                <h3>Open positions</h3>
+                <span class="hiring-badge">We&rsquo;re hiring</span>
+              </div>
               <a href="mailto:hr@ncpli.com" class="link-quiet">hr@ncpli.com</a>
             </div>
             <ul class="roles-list">
               <li>
                 <a href="mailto:hr@ncpli.com?subject=Application%20for%20Part-Time%20Remote%20AI%20Trainer">
-                  <span>Part-Time Remote AI Trainer</span>
-                  <span class="role-apply">Apply</span>
+                  <span class="role-info">
+                    <strong>Part-Time Remote AI Trainer</strong>
+                    <span class="role-tag">Remote &middot; Part-Time</span>
+                  </span>
+                  <span class="role-apply">Apply &rarr;</span>
                 </a>
               </li>
               <li>
                 <a href="mailto:hr@ncpli.com?subject=Application%20for%20Part-Time%20Remote%20AR/VR/MR%20Trainer">
-                  <span>Part-Time Remote AR/VR/MR Trainer</span>
-                  <span class="role-apply">Apply</span>
+                  <span class="role-info">
+                    <strong>Part-Time Remote AR/VR/MR Trainer</strong>
+                    <span class="role-tag">Remote &middot; Part-Time</span>
+                  </span>
+                  <span class="role-apply">Apply &rarr;</span>
                 </a>
               </li>
               <li>
                 <a href="mailto:hr@ncpli.com?subject=Application%20for%20Admission%20Counsellor">
-                  <span>Admission Counsellor</span>
-                  <span class="role-apply">Apply</span>
+                  <span class="role-info">
+                    <strong>Admission Counsellor</strong>
+                    <span class="role-tag">In-Center &middot; Full-Time</span>
+                  </span>
+                  <span class="role-apply">Apply &rarr;</span>
                 </a>
               </li>
               <li>
                 <a href="mailto:hr@ncpli.com?subject=Application%20for%20Mock%20Interview%20Coach">
-                  <span>Mock Interview Coach</span>
-                  <span class="role-apply">Apply</span>
+                  <span class="role-info">
+                    <strong>Mock Interview Coach</strong>
+                    <span class="role-tag">Hybrid &middot; Mentorship</span>
+                  </span>
+                  <span class="role-apply">Apply &rarr;</span>
                 </a>
               </li>
               <li>
                 <a href="mailto:hr@ncpli.com?subject=Application%20for%20Career%20Advisor">
-                  <span>Career Advisor</span>
-                  <span class="role-apply">Apply</span>
+                  <span class="role-info">
+                    <strong>Career Advisor</strong>
+                    <span class="role-tag">In-Center &middot; Student Success</span>
+                  </span>
+                  <span class="role-apply">Apply &rarr;</span>
                 </a>
               </li>
               <li>
                 <a href="mailto:hr@ncpli.com?subject=Application%20for%20Workshop%20Coordinator">
-                  <span>Workshop Coordinator</span>
-                  <span class="role-apply">Apply</span>
+                  <span class="role-info">
+                    <strong>Workshop Coordinator</strong>
+                    <span class="role-tag">Campus Outreach &middot; Events</span>
+                  </span>
+                  <span class="role-apply">Apply &rarr;</span>
                 </a>
               </li>
             </ul>
           </div>
         </div>
 
-        <div class="about-divisions">
-          <div class="division-col">
-            <h3>Products</h3>
+        <div class="about-divisions reveal">
+          <div class="division-card">
+            <div class="division-head">
+              <span class="division-icon division-icon--emerald" aria-hidden="true">
+                <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="3" width="6" height="6" rx="1.5"/><rect x="11" y="3" width="6" height="6" rx="1.5"/><rect x="3" y="11" width="6" height="6" rx="1.5"/><rect x="11" y="11" width="6" height="6" rx="1.5"/>
+                </svg>
+              </span>
+              <h3>Products</h3>
+            </div>
             <ul class="division-list">
               <li>Smart Class Room</li>
               <li>EMIS School Management</li>
@@ -790,8 +1205,15 @@
             </ul>
           </div>
 
-          <div class="division-col">
-            <h3>Enterprise Services</h3>
+          <div class="division-card">
+            <div class="division-head">
+              <span class="division-icon division-icon--teal" aria-hidden="true">
+                <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M3.5 7.5L10 4l6.5 3.5L10 11 3.5 7.5zM3.5 11.5L10 15l6.5-3.5M3.5 15l6.5 3.5 6.5-3.5"/>
+                </svg>
+              </span>
+              <h3>Enterprise Services</h3>
+            </div>
             <ul class="division-list">
               <li>Web and Mobile Applications</li>
               <li>Customized Software</li>
@@ -802,8 +1224,15 @@
             </ul>
           </div>
 
-          <div class="division-col">
-            <h3>Recognition</h3>
+          <div class="division-card division-card--awards">
+            <div class="division-head">
+              <span class="division-icon division-icon--amber" aria-hidden="true">
+                <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M6 3.5h8v5a4 4 0 01-8 0v-5zM6 5.5H3.5a1.5 1.5 0 000 3H6M14 5.5h2.5a1.5 1.5 0 010 3H14M10 12.5V16M7 16h6"/>
+                </svg>
+              </span>
+              <h3>Recognition</h3>
+            </div>
             <ul class="division-list division-list--awards">
               <li>
                 <strong>Best Training Institute in Chennai</strong>
@@ -826,20 +1255,24 @@
 
   <footer class="site-footer" id="site-footer">
     <div class="container">
-      <div class="footer-cta">
+      <div class="footer-cta reveal">
         <div class="footer-cta-copy">
+          <span class="footer-cta-kicker">Zero fee &middot; Zero obligation</span>
           <h2>Start with a free live orientation.</h2>
-          <p>Join a 60-minute hands-on session at your nearest branch or online.</p>
+          <p>Join a 60-minute hands-on session at your nearest Tamil&nbsp;Nadu or Kerala branch, or attend live online.</p>
         </div>
         <div class="footer-cta-actions">
-          <button type="button" class="btn btn-light" data-open-sheet>
-            Book a free orientation
+          <button type="button" class="btn btn-mint btn-lg" data-open-sheet>
+            <span>Book a free orientation</span>
+            <svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3.5 8h9M8.5 4l4 4-4 4"/>
+            </svg>
           </button>
           <a
             href="https://wa.me/917845278333"
             target="_blank"
             rel="noopener noreferrer"
-            class="btn btn-dark-ghost inline-logo-btn tnum"
+            class="btn btn-dark-ghost btn-lg inline-logo-btn tnum"
           >
             <img src="assets/logos/whatsapp.svg" alt="" width="16" height="16" />
             <span>+91 78452 78333</span>
@@ -928,12 +1361,42 @@
           <a href="#programs">Programs</a>
           <a href="#orientation">Orientation</a>
           <a href="#centers">Centers</a>
+          <a href="#voices">Reviews</a>
           <a href="#about">About</a>
-          <a href="#top" class="footer-top-link">Back to top</a>
+          <a href="#top" class="footer-top-link">Back to top &uarr;</a>
         </div>
       </div>
     </div>
   </footer>
+
+  <!-- Floating Desktop WhatsApp Helper -->
+  <a
+    href="https://wa.me/917845278333?text=Hi%20Netcom%20Admissions%2C%20I%27d%20like%20to%20know%20about%20upcoming%20Keltron%20batches%20and%20free%20orientation."
+    target="_blank"
+    rel="noopener noreferrer"
+    class="wa-fab"
+    id="wa-fab"
+    aria-label="Chat with Netcom Admissions on WhatsApp"
+  >
+    <img src="assets/logos/whatsapp.svg" alt="" width="20" height="20" />
+    <span>Chat with admissions</span>
+  </a>
+
+  <!-- Sticky Mobile Conversion Bar (Appears smoothly after scrolling past hero) -->
+  <div class="mobile-dock" id="mobile-dock" aria-label="Quick admissions actions">
+    <button type="button" class="btn btn-primary mobile-dock-cta" data-open-sheet>
+      Book free demo
+    </button>
+    <a
+      href="https://wa.me/917845278333"
+      target="_blank"
+      rel="noopener noreferrer"
+      class="mobile-dock-wa"
+      aria-label="WhatsApp Netcom Admissions"
+    >
+      <img src="assets/logos/whatsapp.svg" alt="" width="20" height="20" />
+    </a>
+  </div>
 
   <!-- Concentric Course Syllabus Sheet (28px outer / 10px bezel / 18px inner tray) -->
   <div class="sheet-backdrop" id="syllabus-sheet" inert aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="syl-title">
@@ -1075,6 +1538,6 @@
     </div>
   </div>
 
-  <script src="app.js?v=604"></script>
+  <script src="app.js?v=700"></script>
 </body>
 </html>
