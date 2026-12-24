@@ -69,7 +69,7 @@ const PROGRAMS = [
     id: 'pgd-arvr',
     category: 'xr',
     featured: true,
-    image: 'assets/courses/vr-studio-bw.jpg',
+    image: 'assets/courses/vr-window.jpg',
     title: 'Post Graduate Diploma in AR, VR and MR',
     issuer: 'keltron',
     credential: 'Keltron PG Diploma',
@@ -404,11 +404,16 @@ let openSyllabusById = null;
 let openOrientationSheet = null;
 
 function initPrograms() {
-  const grid = document.getElementById('program-grid');
+  const roller = document.getElementById('program-roller');
+  const stage = document.getElementById('program-stage');
+  const trackEl = document.getElementById('program-track');
+  const scrubberEl = document.getElementById('program-scrubber');
   const tabsWrap = document.getElementById('program-filter');
-  const countEl = document.getElementById('program-count');
-  const moreWrap = document.getElementById('programs-more-wrap');
-  const moreBtn = document.getElementById('programs-expand-btn');
+  const tabsThumb = document.getElementById('program-filter-thumb');
+
+  const controlsWrap = document.getElementById('prog-controls');
+  const prevBtn = document.getElementById('prog-prev');
+  const nextBtn = document.getElementById('prog-next');
 
   const sylBackdrop = document.getElementById('syllabus-sheet');
   const sylClose = document.getElementById('syl-close');
@@ -422,95 +427,364 @@ function initPrograms() {
   const sylBookBtn = document.getElementById('syl-book-btn');
   const sylWaLink = document.getElementById('syl-wa-link');
 
-  if (!grid || !tabsWrap) return;
+  if (!roller || !trackEl || !tabsWrap) return;
 
-  grid.innerHTML = PROGRAMS.map((p, idx) => `
-    <article class="p-card" data-id="${p.id}" data-category="${p.category}" data-featured="${p.featured ? '1' : '0'}">
-      <div class="p-img">
-        <img
-          src="${p.image}"
-          alt="${p.title}"
-          width="1280"
-          height="800"
-          loading="${idx < 6 ? 'eager' : 'lazy'}"
-          decoding="async"
-        />
-      </div>
-      <div class="p-meta">
-        <span class="cred">${p.credential}</span>
-        <span class="tnum">${p.duration}</span>
-      </div>
-      <h3>${p.title}</h3>
-      <p>${p.summary}</p>
-      <div class="p-foot">
-        <div class="p-tools" aria-label="Tools taught">${renderToolIcons(p.tools, 4)}</div>
-        <button type="button" class="p-syl" data-open-syllabus="${p.id}">Syllabus &rarr;</button>
-      </div>
-    </article>
-  `).join('');
+  const SHORT_LABELS = {
+    'python-ai': 'Python Full Stack AI',
+    'pgd-ai': 'PG Diploma in AI',
+    'pgd-arvr': 'PG Diploma AR/VR/MR',
+    'data-ml': 'Data Analysis & ML',
+    'diploma-ai': 'Diploma in AI',
+    internships: 'Real-Time Internships',
+    'post-dip-ai': 'Post Diploma AI',
+    'post-dip-arvr': 'Post Diploma AR/VR',
+    'diploma-arvr': 'Diploma AR/VR/MR',
+    'ar-dev': 'AR App Developer',
+    'nano-ai': 'Nano AI Course',
+    'nano-arvr': 'Nano AR/VR/MR',
+    'junior-editions': 'Junior AI & AR/VR'
+  };
 
-  const cards = Array.from(grid.querySelectorAll('.p-card'));
-  const buttons = Array.from(tabsWrap.querySelectorAll('button'));
+  const CHEVRON_SVG = `<svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.75L10.25 8 6 12.25"/></svg>`;
+  const DWELL_MS = 3000;
+  const ROLL_MS = 520;
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const filterButtons = Array.from(tabsWrap.querySelectorAll('button'));
 
-  let activeFilter = 'all';
-  let expandedAll = false;
+  let list = PROGRAMS.slice();
+  let trackPos = 0;
+  let logicalIdx = 0;
+  let scrubBtns = [];
+  let autoTimer = null;
+  let wrapTimer = null;
+  let paused = false;
+  let lastTrigger = null;
 
-  function applyVisibility() {
-    let shown = 0;
-    let totalMatching = 0;
-    cards.forEach((card) => {
-      const match = activeFilter === 'all' || card.dataset.category === activeFilter;
-      if (match) totalMatching += 1;
-      const show = activeFilter === 'all' ? expandedAll || card.dataset.featured === '1' : match;
-      card.hidden = !show;
-      if (show) shown += 1;
-    });
+  function pad2(n) {
+    return String(n).padStart(2, '0');
+  }
 
-    if (countEl) {
-      countEl.textContent =
-        activeFilter === 'all' && !expandedAll
-          ? `${shown} featured of ${totalMatching}`
-          : `${shown} ${shown === 1 ? 'program' : 'programs'}`;
-    }
-
-    if (moreWrap && moreBtn) {
-      moreWrap.hidden = activeFilter !== 'all';
-      moreBtn.setAttribute('aria-expanded', String(expandedAll));
-      moreBtn.textContent = expandedAll ? 'Show featured 6 programs' : 'Show all 13 programs';
+  function positionFilterThumb(animate = true) {
+    if (!tabsThumb || !tabsWrap) return;
+    const activeBtn = tabsWrap.querySelector('button.is-active');
+    if (!activeBtn) return;
+    if (!animate) tabsThumb.style.transition = 'none';
+    tabsThumb.style.width = `${activeBtn.offsetWidth}px`;
+    tabsThumb.style.transform = `translate3d(${activeBtn.offsetLeft}px, 0, 0)`;
+    if (!animate) {
+      void tabsThumb.offsetWidth;
+      tabsThumb.style.transition = '';
     }
   }
 
-  applyVisibility();
+  const DARK_SURFACE_ICONS = {
+    github: 'assets/logos/github-light.svg',
+    unity: 'assets/logos/unity-light.svg',
+    csharp: 'assets/logos/csharp-light.svg',
+    pandas: 'assets/logos/pandas-light.svg'
+  };
 
-  moreBtn?.addEventListener('click', () => {
-    expandedAll = !expandedAll;
-    applyVisibility();
-  });
+  function renderStageTools(keys) {
+    return keys
+      .slice(0, 5)
+      .map((k) => {
+        const t = TOOL_LOGOS[k];
+        if (!t) return '';
+        const src = DARK_SURFACE_ICONS[k] || t.src;
+        const cls = k === 'tableau' ? ' class="tool-icon-bright"' : '';
+        return `<span class="prog-tool-chip"><img src="${src}" alt="" width="15" height="15"${cls} /><span>${t.name}</span></span>`;
+      })
+      .join('');
+  }
 
-  let filterTimer = null;
+  function renderSlideCard(p, isClone = false) {
+    return `
+      <article class="prog-card-slide"${isClone ? ' aria-hidden="true" inert' : ''}>
+        <img class="prog-card-bg" src="${p.image}" alt="${isClone ? '' : p.title}" width="1280" height="800" loading="eager" />
+        <div class="prog-card-scrim" aria-hidden="true"></div>
+        <div class="prog-card-top">
+          <p class="prog-stage-meta tnum">${p.credential} &middot; ${p.duration} &middot; ${p.format}</p>
+        </div>
+        <div class="prog-stage-body">
+          <h3>${p.title}</h3>
+          <p class="prog-stage-desc">${p.summary}</p>
+          <div class="prog-stage-tools" aria-label="Tools taught">${renderStageTools(p.tools)}</div>
+          <div class="prog-stage-acts">
+            <button type="button" class="btn btn-green" data-open-syllabus="${p.id}">
+              <span>View syllabus</span>${CHEVRON_SVG}
+            </button>
+            <button type="button" class="btn btn-ghost-w" data-book-track="${p.title}">
+              <span>Book orientation</span>${CHEVRON_SVG}
+            </button>
+          </div>
+        </div>
+      </article>`;
+  }
+
+  function clearTimers() {
+    if (autoTimer) {
+      clearTimeout(autoTimer);
+      autoTimer = null;
+    }
+    if (wrapTimer) {
+      clearTimeout(wrapTimer);
+      wrapTimer = null;
+    }
+  }
+
+  function setTrackTransform(pos, animate = true) {
+    if (!animate) {
+      trackEl.classList.add('is-instant');
+      trackEl.style.transform = `translate3d(-${pos * 100}%, 0, 0)`;
+      trackEl.getBoundingClientRect();
+      trackEl.classList.remove('is-instant');
+    } else {
+      trackEl.classList.remove('is-instant');
+      trackEl.style.transform = `translate3d(-${pos * 100}%, 0, 0)`;
+    }
+  }
+
+  function normalizeWrapIfNeeded() {
+    if (list.length <= 1) return;
+    if (trackPos === list.length + 1) {
+      trackPos = 1;
+      setTrackTransform(trackPos, false);
+    } else if (trackPos === 0) {
+      trackPos = list.length;
+      setTrackTransform(trackPos, false);
+    }
+  }
+
+  function restartProgress() {
+    const canRoll = list.length > 1 && !reducedMotion;
+    scrubBtns.forEach((btn, i) => {
+      const fill = btn.querySelector('.prog-scrub-fill');
+      if (!fill) return;
+      fill.classList.remove('is-running', 'is-done');
+      if (i < logicalIdx) {
+        fill.classList.add('is-done');
+      } else if (i === logicalIdx) {
+        if (!canRoll || paused) {
+          fill.classList.add('is-done');
+        } else {
+          requestAnimationFrame(() => {
+            if (i === logicalIdx && !paused) fill.classList.add('is-running');
+          });
+        }
+      }
+    });
+  }
+
+  function scheduleNext() {
+    if (autoTimer) {
+      clearTimeout(autoTimer);
+      autoTimer = null;
+    }
+    if (paused || list.length <= 1 || reducedMotion || document.hidden) return;
+    autoTimer = setTimeout(() => {
+      rollStep(1);
+    }, DWELL_MS);
+  }
+
+  function syncIndicators(idx) {
+    logicalIdx = idx;
+
+    scrubBtns.forEach((btn, i) => {
+      const active = i === idx;
+      btn.classList.toggle('is-active', active);
+      btn.setAttribute('aria-current', active ? 'true' : 'false');
+    });
+  }
+
+  function setPaused(isPaused) {
+    paused = isPaused;
+    roller.classList.toggle('is-paused', paused);
+    if (paused) {
+      if (autoTimer) {
+        clearTimeout(autoTimer);
+        autoTimer = null;
+      }
+    } else {
+      restartProgress();
+      scheduleNext();
+    }
+  }
+
+  function rollStep(delta) {
+    if (list.length <= 1) return;
+    if (wrapTimer) {
+      clearTimeout(wrapTimer);
+      wrapTimer = null;
+      normalizeWrapIfNeeded();
+    }
+
+    const nextPos = trackPos + (delta > 0 ? 1 : -1);
+    trackPos = nextPos;
+    const nextLogical = ((nextPos - 1) % list.length + list.length) % list.length;
+    setTrackTransform(trackPos, !reducedMotion);
+    syncIndicators(nextLogical);
+
+    if (nextPos === 0 || nextPos === list.length + 1) {
+      wrapTimer = setTimeout(() => {
+        wrapTimer = null;
+        normalizeWrapIfNeeded();
+      }, reducedMotion ? 0 : ROLL_MS + 30);
+    }
+
+    restartProgress();
+    scheduleNext();
+  }
+
+  function goToIndex(targetIdx) {
+    if (!list.length) return;
+    const clamped = ((targetIdx % list.length) + list.length) % list.length;
+    if (wrapTimer) {
+      clearTimeout(wrapTimer);
+      wrapTimer = null;
+    }
+    normalizeWrapIfNeeded();
+    trackPos = list.length > 1 ? clamped + 1 : 0;
+    setTrackTransform(trackPos, !reducedMotion);
+    syncIndicators(clamped);
+    restartProgress();
+    scheduleNext();
+  }
+
+  function buildPlaylist(filterKey) {
+    clearTimers();
+    list = filterKey === 'all' ? PROGRAMS.slice() : PROGRAMS.filter((p) => p.category === filterKey);
+    const multi = list.length > 1;
+    trackPos = multi ? 1 : 0;
+    logicalIdx = 0;
+
+    const cardsHtml = list.map((p) => renderSlideCard(p, false)).join('');
+    const headClone = multi ? renderSlideCard(list[list.length - 1], true) : '';
+    const tailClone = multi ? renderSlideCard(list[0], true) : '';
+    trackEl.innerHTML = headClone + cardsHtml + tailClone;
+    setTrackTransform(trackPos, false);
+
+    if (scrubberEl) {
+      scrubberEl.hidden = !multi;
+      scrubberEl.style.setProperty('--count', String(list.length));
+      scrubberEl.innerHTML = list
+        .map(
+          (p, idx) => `
+        <button type="button" class="prog-scrub-seg${idx === 0 ? ' is-active' : ''}" data-slide="${idx}" aria-label="${pad2(idx + 1)}. ${p.title}" title="${pad2(idx + 1)} · ${SHORT_LABELS[p.id] || p.title}">
+          <span class="prog-scrub-track"><span class="prog-scrub-fill"></span></span>
+        </button>`
+        )
+        .join('');
+      scrubBtns = Array.from(scrubberEl.querySelectorAll('.prog-scrub-seg'));
+    }
+
+    if (controlsWrap) controlsWrap.hidden = !multi;
+
+    syncIndicators(0);
+    restartProgress();
+    scheduleNext();
+  }
+
+  buildPlaylist('all');
+  positionFilterThumb(false);
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(() => positionFilterThumb(false));
+  }
+  window.addEventListener('resize', () => positionFilterThumb(false), { passive: true });
+
   tabsWrap.addEventListener('click', (e) => {
     const btn = e.target.closest('button');
     if (!btn || btn.classList.contains('is-active')) return;
-    activeFilter = btn.dataset.filter;
-    buttons.forEach((b) => {
+    filterButtons.forEach((b) => {
       const active = b === btn;
       b.classList.toggle('is-active', active);
       b.setAttribute('aria-selected', String(active));
     });
-    clearTimeout(filterTimer);
-    grid.classList.add('is-filtering');
-    filterTimer = setTimeout(() => {
-      applyVisibility();
-      requestAnimationFrame(() => grid.classList.remove('is-filtering'));
-    }, 110);
+    positionFilterThumb(true);
+    if (tabsWrap.scrollWidth > tabsWrap.clientWidth + 2) {
+      const targetLeft = btn.offsetLeft - (tabsWrap.clientWidth - btn.offsetWidth) / 2;
+      tabsWrap.scrollTo({ left: Math.max(0, targetLeft), behavior: 'smooth' });
+    }
+    buildPlaylist(btn.dataset.filter);
   });
 
-  let lastTrigger = null;
+  prevBtn?.addEventListener('click', () => rollStep(-1));
+  nextBtn?.addEventListener('click', () => rollStep(1));
+
+  scrubberEl?.addEventListener('click', (e) => {
+    const btn = e.target.closest('.prog-scrub-seg');
+    if (!btn) return;
+    const idx = Number(btn.dataset.slide);
+    if (!Number.isNaN(idx)) goToIndex(idx);
+  });
+
+  trackEl.addEventListener('click', (e) => {
+    const syl = e.target.closest('[data-open-syllabus]');
+    if (syl) {
+      openSyllabus(syl.dataset.openSyllabus, syl);
+      return;
+    }
+    const book = e.target.closest('[data-book-track]');
+    if (book && openOrientationSheet) {
+      openOrientationSheet({ track: book.dataset.bookTrack, returnFocusEl: book });
+    }
+  });
+
+  roller.addEventListener('mouseenter', () => setPaused(true));
+  roller.addEventListener('mouseleave', () => setPaused(false));
+  roller.addEventListener('focusin', () => setPaused(true));
+  roller.addEventListener('focusout', (e) => {
+    if (!roller.contains(e.relatedTarget)) setPaused(false);
+  });
+
+  roller.addEventListener('keydown', (e) => {
+    if (list.length <= 1) return;
+    if (e.key === 'ArrowRight') {
+      e.preventDefault();
+      rollStep(1);
+    } else if (e.key === 'ArrowLeft') {
+      e.preventDefault();
+      rollStep(-1);
+    }
+  });
+
+  let touchStartX = 0;
+  let touchStartY = 0;
+  stage?.addEventListener(
+    'touchstart',
+    (e) => {
+      if (e.touches.length !== 1) return;
+      touchStartX = e.touches[0].clientX;
+      touchStartY = e.touches[0].clientY;
+    },
+    { passive: true }
+  );
+  stage?.addEventListener(
+    'touchend',
+    (e) => {
+      if (list.length <= 1 || !e.changedTouches.length) return;
+      const dx = e.changedTouches[0].clientX - touchStartX;
+      const dy = e.changedTouches[0].clientY - touchStartY;
+      if (Math.abs(dx) > 42 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+        rollStep(dx < 0 ? 1 : -1);
+      }
+    },
+    { passive: true }
+  );
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+      clearTimers();
+    } else if (!paused) {
+      restartProgress();
+      scheduleNext();
+    }
+  });
 
   function openSyllabus(id, trigger) {
     const p = PROGRAMS.find((item) => item.id === id);
     if (!p || !sylBackdrop) return;
     lastTrigger = trigger || null;
+    clearTimers();
 
     sylImg.src = p.image;
     sylImg.alt = p.title;
@@ -524,13 +798,10 @@ function initPrograms() {
     sylTools.innerHTML = renderToolTokens(p.tools);
     sylModules.innerHTML = p.modules
       .map(
-        ([num, title, desc]) => `
+        ([, title, desc]) => `
         <li class="prog-module">
-          <span class="prog-module-num tnum">${num}</span>
-          <div>
-            <strong>${title}</strong>
-            <p>${desc}</p>
-          </div>
+          <strong>${title}</strong>
+          <p>${desc}</p>
         </li>`
       )
       .join('');
@@ -561,15 +832,13 @@ function initPrograms() {
     if (restoreFocus && lastTrigger && document.contains(lastTrigger)) {
       lastTrigger.focus();
     }
+    if (!paused) {
+      restartProgress();
+      scheduleNext();
+    }
   }
 
   openSyllabusById = (id, trigger) => openSyllabus(id, trigger || null);
-
-  grid.addEventListener('click', (e) => {
-    const card = e.target.closest('.p-card');
-    if (!card) return;
-    openSyllabus(card.dataset.id, e.target.closest('button') || card);
-  });
 
   sylClose?.addEventListener('click', () => closeSyllabus(true));
   sylBackdrop?.addEventListener('click', (e) => {
@@ -593,6 +862,7 @@ function initPrograms() {
 
 function initCenters() {
   const listEl = document.getElementById('center-list');
+  const listThumb = document.getElementById('center-list-thumb');
   const mapSvg = document.getElementById('center-map-svg');
   const coordsEl = document.getElementById('center-coords');
   const panelInner = document.getElementById('center-panel-inner');
@@ -608,13 +878,26 @@ function initCenters() {
   const mapsLink = document.getElementById('center-maps-link');
   const centerWaLink = document.getElementById('center-wa-link');
 
+  function positionCityThumb(animate = true) {
+    if (!listThumb || !listEl) return;
+    const activeBtn = listEl.querySelector('.city-tab.is-active');
+    if (!activeBtn) return;
+    if (!animate) listThumb.style.transition = 'none';
+    listThumb.style.width = `${activeBtn.offsetWidth}px`;
+    listThumb.style.transform = `translate3d(${activeBtn.offsetLeft}px, 0, 0)`;
+    if (!animate) {
+      void listThumb.offsetWidth;
+      listThumb.style.transition = '';
+    }
+  }
+
   function applyCenter(data) {
     areaEl.textContent = data.area;
     titleEl.textContent = data.title;
     addressEl.textContent = data.address;
     tracksEl.textContent = data.tracks;
     if (coordsEl) coordsEl.textContent = data.coords;
-    if (toolsEl) toolsEl.innerHTML = renderToolIcons(data.tools);
+    if (toolsEl) toolsEl.innerHTML = renderToolTokens(data.tools);
     if (badgeLogoEl) {
       const isKeltron = data.badge === 'keltron';
       badgeLogoEl.src = isKeltron ? 'assets/img/logo-keltron-clean.png' : 'assets/img/netcom-mark.png';
@@ -645,6 +928,11 @@ function initCenters() {
   });
 
   applyCenter(CENTERS[0]);
+  positionCityThumb(false);
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(() => positionCityThumb(false));
+  }
+  window.addEventListener('resize', () => positionCityThumb(false), { passive: true });
 
   let currentId = CENTERS[0].id;
   let fadeTimer = null;
@@ -660,6 +948,12 @@ function initCenters() {
       r.classList.toggle('is-active', active);
       r.setAttribute('aria-selected', String(active));
     });
+    positionCityThumb(true);
+    const activeTabEl = listEl.querySelector('.city-tab.is-active');
+    if (activeTabEl && listEl.scrollWidth > listEl.clientWidth) {
+      const targetLeft = activeTabEl.offsetLeft - (listEl.clientWidth - activeTabEl.offsetWidth) / 2;
+      listEl.scrollTo({ left: Math.max(0, targetLeft), behavior: 'smooth' });
+    }
 
     if (mapSvg) {
       mapSvg.querySelectorAll('.map-state').forEach((st) => {
@@ -716,6 +1010,80 @@ function initCenters() {
   }
 }
 
+function initHeader() {
+  const header = document.getElementById('site-header');
+  if (!header) return;
+
+  const darkBands = Array.from(document.querySelectorAll('[data-surface="dark"]'));
+  const heroActs = document.querySelector('.hero-acts');
+  const ctaSlot = header.querySelector('.header-cta-slot');
+  const themeMeta = document.querySelector('meta[name="theme-color"]');
+  const navLinks = Array.from(header.querySelectorAll('.site-nav a[href^="#"]'));
+  const navTargets = navLinks
+    .map((link) => {
+      const target = document.querySelector(link.getAttribute('href'));
+      return target ? { link, target } : null;
+    })
+    .filter(Boolean);
+
+  let ticking = false;
+
+  function updateHeader() {
+    ticking = false;
+    const h = header.offsetHeight || 68;
+    const probeY = Math.round(h * 0.55);
+
+    header.classList.toggle('is-scrolled', window.scrollY > 14);
+    const pastHeroCta = heroActs ? heroActs.getBoundingClientRect().bottom <= h + 12 : window.scrollY > 420;
+    header.classList.toggle('show-cta', pastHeroCta);
+    if (ctaSlot) {
+      ctaSlot.inert = !pastHeroCta;
+      ctaSlot.setAttribute('aria-hidden', String(!pastHeroCta));
+    }
+
+    let onDark = false;
+    for (const band of darkBands) {
+      const rect = band.getBoundingClientRect();
+      if (rect.top <= probeY && rect.bottom > probeY) {
+        onDark = true;
+        break;
+      }
+    }
+    header.dataset.theme = onDark ? 'dark' : 'light';
+    if (themeMeta) {
+      themeMeta.content = document.body.classList.contains('menu-open') || onDark ? '#0C0E0D' : '#FFFFFF';
+    }
+
+    const activeProbe = h + Math.min(140, window.innerHeight * 0.22);
+    let activeLink = null;
+    for (const item of navTargets) {
+      const rect = item.target.getBoundingClientRect();
+      if (rect.top <= activeProbe && rect.bottom > activeProbe) {
+        activeLink = item.link;
+        break;
+      }
+    }
+    navLinks.forEach((link) => {
+      link.classList.toggle('is-active', link === activeLink);
+      if (link === activeLink) {
+        link.setAttribute('aria-current', 'true');
+      } else {
+        link.removeAttribute('aria-current');
+      }
+    });
+  }
+
+  function requestUpdate() {
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(updateHeader);
+  }
+
+  window.addEventListener('scroll', requestUpdate, { passive: true });
+  window.addEventListener('resize', requestUpdate, { passive: true });
+  updateHeader();
+}
+
 function initMobileMenu() {
   const toggle = document.getElementById('menu-toggle');
   const menu = document.getElementById('mobile-menu');
@@ -728,6 +1096,12 @@ function initMobileMenu() {
     menu.inert = !open;
     setBackgroundInert(open, false);
     document.body.classList.toggle('sheet-open', open);
+    document.body.classList.toggle('menu-open', open);
+    const themeMeta = document.querySelector('meta[name="theme-color"]');
+    const header = document.getElementById('site-header');
+    if (themeMeta) {
+      themeMeta.content = open || header?.dataset.theme === 'dark' ? '#0C0E0D' : '#FFFFFF';
+    }
   }
 
   toggle.addEventListener('click', () => {
@@ -739,6 +1113,23 @@ function initMobileMenu() {
       setMenu(false);
     }
   });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && menu.classList.contains('is-open')) {
+      setMenu(false);
+      toggle.focus();
+    }
+  });
+
+  const desktopMq = window.matchMedia('(min-width: 960px)');
+  const onBpChange = (ev) => {
+    if (ev.matches && menu.classList.contains('is-open')) {
+      setMenu(false);
+    }
+  };
+  if (desktopMq.addEventListener) {
+    desktopMq.addEventListener('change', onBpChange);
+  }
 }
 
 function initSheet() {
@@ -892,6 +1283,84 @@ function initSheet() {
   });
 }
 
+function initOrientationAgenda() {
+  const agenda = document.getElementById('orient-agenda');
+  if (!agenda) return;
+  const steps = Array.from(agenda.querySelectorAll('.big-steps li[data-step]'));
+  const segs = Array.from(agenda.querySelectorAll('.agenda-bar-seg[data-step]'));
+
+  function setStep(idx) {
+    steps.forEach((el) => el.classList.toggle('is-active', el.dataset.step === idx));
+    segs.forEach((el) => el.classList.toggle('is-active', el.dataset.step === idx));
+  }
+
+  steps.forEach((step) => {
+    step.addEventListener('mouseenter', () => setStep(step.dataset.step));
+    step.addEventListener('click', () => setStep(step.dataset.step));
+  });
+}
+
+function initAboutTabs() {
+  const tablist = document.getElementById('about-tabs');
+  const thumb = document.getElementById('about-tabs-thumb');
+  if (!tablist) return;
+
+  const tabs = Array.from(tablist.querySelectorAll('.about-tab'));
+  const panels = Array.from(document.querySelectorAll('.about-panel[data-about-panel]'));
+  if (!tabs.length) return;
+
+  function positionThumb(instant = false) {
+    if (!thumb) return;
+    const active = tablist.querySelector('.about-tab.is-active') || tabs[0];
+    if (!active) return;
+    if (instant) thumb.style.transition = 'none';
+    thumb.style.width = `${active.offsetWidth}px`;
+    thumb.style.transform = `translate3d(${active.offsetLeft}px, 0, 0)`;
+    if (instant) {
+      thumb.getBoundingClientRect();
+      thumb.style.transition = '';
+    }
+  }
+
+  function selectTab(key) {
+    tabs.forEach((tab) => {
+      const isMatch = tab.dataset.aboutTab === key;
+      tab.classList.toggle('is-active', isMatch);
+      tab.setAttribute('aria-selected', String(isMatch));
+    });
+    panels.forEach((panel) => {
+      panel.hidden = panel.dataset.aboutPanel !== key;
+    });
+    positionThumb(false);
+    const activeTab = tablist.querySelector('.about-tab.is-active');
+    if (activeTab && tablist.scrollWidth > tablist.clientWidth + 2) {
+      const targetLeft = activeTab.offsetLeft - (tablist.clientWidth - activeTab.offsetWidth) / 2;
+      tablist.scrollTo({ left: Math.max(0, targetLeft), behavior: 'smooth' });
+    }
+  }
+
+  tabs.forEach((tab, idx) => {
+    tab.addEventListener('click', () => selectTab(tab.dataset.aboutTab));
+    tab.addEventListener('keydown', (e) => {
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      e.preventDefault();
+      const next = e.key === 'ArrowRight' ? (idx + 1) % tabs.length : (idx - 1 + tabs.length) % tabs.length;
+      tabs[next].focus();
+      selectTab(tabs[next].dataset.aboutTab);
+    });
+  });
+
+  positionThumb(true);
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(() => positionThumb(true));
+  }
+  if (typeof ResizeObserver !== 'undefined') {
+    const ro = new ResizeObserver(() => positionThumb(true));
+    ro.observe(tablist);
+  }
+  window.addEventListener('resize', () => positionThumb(true), { passive: true });
+}
+
 function initDeepLinks() {
   document.addEventListener('click', (e) => {
     const progLink = e.target.closest('[data-jump-program]');
@@ -915,8 +1384,11 @@ document.addEventListener('DOMContentLoaded', () => {
     const hint = document.querySelector('.map-hint');
     if (hint) hint.textContent = 'Tap any pin';
   }
+  initHeader();
   initPrograms();
+  initOrientationAgenda();
   initCenters();
+  initAboutTabs();
   initDeepLinks();
   initMobileMenu();
   initSheet();
