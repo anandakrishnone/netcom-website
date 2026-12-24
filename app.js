@@ -470,7 +470,8 @@ function initPrograms() {
     if (!activeBtn) return;
     if (!animate) tabsThumb.style.transition = 'none';
     tabsThumb.style.width = `${activeBtn.offsetWidth}px`;
-    tabsThumb.style.transform = `translate3d(${activeBtn.offsetLeft}px, 0, 0)`;
+    tabsThumb.style.height = `${activeBtn.offsetHeight}px`;
+    tabsThumb.style.transform = `translate3d(${activeBtn.offsetLeft}px, ${activeBtn.offsetTop}px, 0)`;
     if (!animate) {
       void tabsThumb.offsetWidth;
       tabsThumb.style.transition = '';
@@ -689,6 +690,10 @@ function initPrograms() {
   if (document.fonts && document.fonts.ready) {
     document.fonts.ready.then(() => positionFilterThumb(false));
   }
+  if (typeof ResizeObserver !== 'undefined') {
+    const ro = new ResizeObserver(() => positionFilterThumb(false));
+    ro.observe(tabsWrap);
+  }
   window.addEventListener('resize', () => positionFilterThumb(false), { passive: true });
 
   tabsWrap.addEventListener('click', (e) => {
@@ -884,7 +889,8 @@ function initCenters() {
     if (!activeBtn) return;
     if (!animate) listThumb.style.transition = 'none';
     listThumb.style.width = `${activeBtn.offsetWidth}px`;
-    listThumb.style.transform = `translate3d(${activeBtn.offsetLeft}px, 0, 0)`;
+    listThumb.style.height = `${activeBtn.offsetHeight}px`;
+    listThumb.style.transform = `translate3d(${activeBtn.offsetLeft}px, ${activeBtn.offsetTop}px, 0)`;
     if (!animate) {
       void listThumb.offsetWidth;
       listThumb.style.transition = '';
@@ -931,6 +937,10 @@ function initCenters() {
   positionCityThumb(false);
   if (document.fonts && document.fonts.ready) {
     document.fonts.ready.then(() => positionCityThumb(false));
+  }
+  if (typeof ResizeObserver !== 'undefined') {
+    const ro = new ResizeObserver(() => positionCityThumb(false));
+    ro.observe(listEl);
   }
   window.addEventListener('resize', () => positionCityThumb(false), { passive: true });
 
@@ -1315,7 +1325,8 @@ function initAboutTabs() {
     if (!active) return;
     if (instant) thumb.style.transition = 'none';
     thumb.style.width = `${active.offsetWidth}px`;
-    thumb.style.transform = `translate3d(${active.offsetLeft}px, 0, 0)`;
+    thumb.style.height = `${active.offsetHeight}px`;
+    thumb.style.transform = `translate3d(${active.offsetLeft}px, ${active.offsetTop}px, 0)`;
     if (instant) {
       thumb.getBoundingClientRect();
       thumb.style.transition = '';
