@@ -1399,6 +1399,116 @@ function initDeepLinks() {
   });
 }
 
+function initDemoGate() {
+  const gate = document.getElementById('demo-gate');
+  const track = document.getElementById('demo-slide-track');
+  const knob = document.getElementById('demo-slide-knob');
+  const fill = document.getElementById('demo-slide-fill');
+  const label = document.getElementById('demo-slide-label');
+  if (!gate || !track || !knob) return;
+
+  const KEY = 'netcom_demo_unlocked';
+  const forcePreview = new URLSearchParams(window.location.search).get('preview') === '1';
+  if (forcePreview) {
+    try { sessionStorage.removeItem(KEY); } catch (_) {}
+  } else {
+    try {
+      if (sessionStorage.getItem(KEY) === '1') return;
+    } catch (_) {}
+  }
+
+  const CHECK_SVG = '<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5l3 3 6-6.5"/></svg>';
+  let dragging = false;
+  let startX = 0;
+  let curX = 0;
+  let unlocked = false;
+
+  const maxX = () => Math.max(10, track.clientWidth - 52);
+
+  const openGate = () => {
+    gate.inert = false;
+    gate.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+    void gate.offsetWidth;
+    requestAnimationFrame(() => gate.classList.add('is-open'));
+  };
+
+  const finishUnlock = () => {
+    if (unlocked) return;
+    unlocked = true;
+    const m = maxX();
+    knob.classList.remove('is-dragging');
+    knob.classList.add('is-unlocked');
+    knob.style.transform = `translate3d(${m}px, 0, 0)`;
+    knob.innerHTML = CHECK_SVG;
+    if (fill) fill.style.width = '100%';
+    if (label) {
+      label.textContent = 'Opening preview';
+      label.style.opacity = '0.92';
+    }
+    try { sessionStorage.setItem(KEY, '1'); } catch (_) {}
+
+    setTimeout(() => {
+      gate.classList.add('is-leaving');
+      gate.classList.remove('is-open');
+    }, 180);
+
+    setTimeout(() => {
+      gate.setAttribute('aria-hidden', 'true');
+      gate.inert = true;
+      gate.classList.remove('is-leaving');
+      document.body.style.overflow = '';
+    }, 520);
+  };
+
+  knob.addEventListener('pointerdown', (e) => {
+    if (unlocked) return;
+    dragging = true;
+    startX = e.clientX - curX;
+    knob.classList.add('is-dragging');
+    knob.setPointerCapture(e.pointerId);
+  });
+
+  knob.addEventListener('pointermove', (e) => {
+    if (!dragging || unlocked) return;
+    const m = maxX();
+    curX = Math.max(0, Math.min(m, e.clientX - startX));
+    knob.style.transform = `translate3d(${curX}px, 0, 0)`;
+    if (fill) fill.style.width = `${curX + 26}px`;
+    if (label) label.style.opacity = String(Math.max(0.12, 1 - (curX / m) * 1.25));
+  });
+
+  const endDrag = () => {
+    if (!dragging || unlocked) return;
+    dragging = false;
+    knob.classList.remove('is-dragging');
+    if (curX >= maxX() * 0.56) {
+      finishUnlock();
+    } else {
+      curX = 0;
+      knob.style.transform = 'translate3d(0, 0, 0)';
+      if (fill) fill.style.width = '0px';
+      if (label) label.style.opacity = '1';
+    }
+  };
+
+  knob.addEventListener('pointerup', endDrag);
+  knob.addEventListener('pointercancel', endDrag);
+
+  track.addEventListener('click', (e) => {
+    if (e.target === track && !unlocked) finishUnlock();
+  });
+
+  track.addEventListener('keydown', (e) => {
+    if ((e.key === 'Enter' || e.key === ' ') && !unlocked) {
+      e.preventDefault();
+      finishUnlock();
+    }
+  });
+
+  openGate();
+}
+
 document.addEventListener('DOMContentLoaded', () => {
   if (window.matchMedia('(pointer: coarse)').matches) {
     const hint = document.querySelector('.map-hint');
@@ -1412,4 +1522,5 @@ document.addEventListener('DOMContentLoaded', () => {
   initDeepLinks();
   initMobileMenu();
   initSheet();
+  initDemoGate();
 });

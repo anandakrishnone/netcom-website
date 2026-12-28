@@ -26,7 +26,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&display=swap" rel="stylesheet" />
   <link rel="preload" href="assets/courses/vr-studio-bw.jpg" as="image" fetchpriority="high" />
-  <link rel="stylesheet" href="styles.css?v=838" />
+  <link rel="stylesheet" href="styles.css?v=839" />
   <script type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -1209,6 +1209,25 @@
     </div>
   </div>
 
-  <script src="app.js?v=827"></script>
+  <!-- Freelance Partner Preview Slide-to-Unlock Sheet -->
+  <div class="demo-gate" id="demo-gate" role="dialog" aria-modal="true" aria-labelledby="demo-gate-title" aria-hidden="true" inert>
+    <div class="demo-gate-sheet" id="demo-gate-sheet">
+      <div class="demo-gate-grab" aria-hidden="true"></div>
+      <h2 id="demo-gate-title">Preview for Netcom Computers</h2>
+      <p class="demo-gate-copy">
+        Not the official website. Freelance partner redesign demo by
+        <a href="https://anandakrishnone.com" target="_blank" rel="noopener noreferrer">anandakrishnone.com</a>.
+      </p>
+      <div class="demo-slide-track" id="demo-slide-track" role="button" tabindex="0" aria-label="Slide or press Enter to unlock demo">
+        <div class="demo-slide-fill" id="demo-slide-fill"></div>
+        <span class="demo-slide-label" id="demo-slide-label">Slide to unlock demo</span>
+        <div class="demo-slide-knob" id="demo-slide-knob" aria-hidden="true">
+          <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8h9M8.5 4.5L12 8l-3.5 3.5"/></svg>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js?v=828"></script>
 </body>
 </html>
