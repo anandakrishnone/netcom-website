@@ -1399,8 +1399,151 @@ function initDeepLinks() {
   });
 }
 
+function spawnDustDissolve(sheetEl, accentRgb) {
+  if (!sheetEl || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const rect = sheetEl.getBoundingClientRect();
+  if (!rect.width || !rect.height) return;
+
+  const canvas = document.createElement('canvas');
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const vw = window.innerWidth;
+  const vh = window.innerHeight;
+  canvas.width = Math.round(vw * dpr);
+  canvas.height = Math.round(vh * dpr);
+  canvas.setAttribute('aria-hidden', 'true');
+  canvas.style.cssText = 'position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:96;';
+  document.body.appendChild(canvas);
+
+  const ctx = canvas.getContext('2d');
+  if (!ctx) {
+    canvas.remove();
+    return;
+  }
+  ctx.scale(dpr, dpr);
+
+  const count = vw < 640 ? 220 : 340;
+  const particles = [];
+  for (let i = 0; i < count; i++) {
+    const nx = Math.random();
+    const ny = Math.random();
+    const rimRoll = Math.random();
+    let px = rect.left + nx * rect.width;
+    let py = rect.top + ny * rect.height;
+    if (rimRoll < 0.22) {
+      px = rect.left + (Math.random() < 0.5 ? Math.random() * 14 : rect.width - Math.random() * 14);
+    } else if (rimRoll < 0.34) {
+      py = rect.top + (Math.random() < 0.5 ? Math.random() * 14 : rect.height - Math.random() * 14);
+    }
+
+    const kindRoll = Math.random();
+    const isWisp = kindRoll < 0.11;
+    const isFlake = !isWisp && kindRoll < 0.36;
+
+    let color;
+    if (ny > 0.60 && Math.random() < 0.44) {
+      color = accentRgb;
+    } else if (Math.random() < 0.34) {
+      color = '248, 250, 249';
+    } else if (Math.random() < 0.62) {
+      color = '202, 210, 206';
+    } else {
+      color = '146, 156, 151';
+    }
+
+    particles.push({
+      x: px,
+      y: py,
+      r: isWisp
+        ? 4.2 + Math.random() * 4.4
+        : isFlake
+          ? 1.9 + Math.random() * 1.4
+          : 0.85 + Math.random() * 1.15,
+      isWisp,
+      isFlake,
+      vx: (isWisp ? 0.45 : 0.72) + Math.random() * (isWisp ? 0.95 : 1.75),
+      vy: -((isWisp ? 0.28 : 0.40) + Math.random() * (isWisp ? 0.85 : 1.38)),
+      swirlAmp: 0.24 + Math.random() * 0.68,
+      swirlFreq: 0.0045 + Math.random() * 0.0075,
+      phase: Math.random() * Math.PI * 2,
+      delay: ((1 - nx) * 0.36 + Math.random() * 0.64) * 185,
+      life: (isWisp ? 680 : 620) + Math.random() * 420,
+      maxAlpha: isWisp
+        ? 0.10 + Math.random() * 0.11
+        : isFlake
+          ? 0.44 + Math.random() * 0.34
+          : 0.58 + Math.random() * 0.36,
+      color
+    });
+  }
+
+  const start = performance.now();
+  let last = start;
+
+  const step = (now) => {
+    const elapsed = now - start;
+    const dtScale = Math.min(2.4, Math.max(0.4, (now - last) / 16.67));
+    last = now;
+
+    ctx.clearRect(0, 0, vw, vh);
+    let alive = 0;
+
+    for (let i = 0; i < particles.length; i++) {
+      const p = particles[i];
+      if (elapsed < p.delay) {
+        alive++;
+        continue;
+      }
+      const age = (elapsed - p.delay) / p.life;
+      if (age >= 1) continue;
+      alive++;
+
+      p.vx *= Math.pow(0.988, dtScale);
+      p.vy = p.vy * Math.pow(0.990, dtScale) - 0.015 * dtScale;
+      p.x += (p.vx + Math.cos(elapsed * p.swirlFreq + p.phase) * p.swirlAmp) * dtScale;
+      p.y += (p.vy + Math.sin(elapsed * p.swirlFreq + p.phase) * p.swirlAmp * 0.72) * dtScale;
+
+      const fadeIn = Math.min(1, age / 0.12);
+      const fadeOut = Math.pow(1 - age, 1.48);
+      const alpha = p.maxAlpha * fadeIn * fadeOut;
+      if (alpha <= 0.006) continue;
+
+      if (p.isWisp) {
+        const rad = p.r * (1 + age * 0.65);
+        const grad = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, rad);
+        grad.addColorStop(0, `rgba(${p.color}, ${alpha.toFixed(3)})`);
+        grad.addColorStop(1, `rgba(${p.color}, 0)`);
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, rad, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        const rad = Math.max(0.3, p.r * (1 - age * 0.42));
+        if (p.isFlake) {
+          ctx.fillStyle = `rgba(${p.color}, ${(alpha * 0.24).toFixed(3)})`;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, rad * 2.1, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.fillStyle = `rgba(${p.color}, ${alpha.toFixed(3)})`;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, rad, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    if (alive > 0 && elapsed < 1450) {
+      requestAnimationFrame(step);
+    } else {
+      canvas.remove();
+    }
+  };
+
+  requestAnimationFrame(step);
+}
+
 function initDemoGate() {
   const gate = document.getElementById('demo-gate');
+  const sheet = document.getElementById('demo-gate-sheet');
   const track = document.getElementById('demo-slide-track');
   const knob = document.getElementById('demo-slide-knob');
   const fill = document.getElementById('demo-slide-fill');
@@ -1419,11 +1562,44 @@ function initDemoGate() {
 
   const CHECK_SVG = '<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5l3 3 6-6.5"/></svg>';
   let dragging = false;
-  let startX = 0;
+  let activePointerId = null;
+  let downX = 0;
+  let downTime = 0;
+  let startCurX = 0;
+  let lastX = 0;
+  let lastTime = 0;
+  let vx = 0;
+  let maxMoved = 0;
+  let startedOnKnob = true;
+  let trackW = 0;
+  let knobW = 42;
+  let maxDrag = 10;
   let curX = 0;
+  let rafId = 0;
   let unlocked = false;
 
-  const maxX = () => Math.max(10, track.clientWidth - 52);
+  const measureTrack = () => {
+    trackW = track.clientWidth || 320;
+    knobW = knob.offsetWidth || 42;
+    maxDrag = Math.max(10, trackW - knobW - 8);
+  };
+
+  const paintProgress = (x) => {
+    knob.style.transform = `translate3d(${x}px, 0, 0)`;
+    if (fill) {
+      const ratio = x <= 0 ? 0 : Math.min(1, (x + knobW + 4) / Math.max(1, trackW));
+      fill.style.transform = `scaleX(${ratio})`;
+    }
+    if (label) {
+      label.style.opacity = String(Math.max(0.10, 1 - (x / Math.max(1, maxDrag)) * 1.3));
+    }
+  };
+
+  const setDraggingState = (active) => {
+    track.classList.toggle('is-dragging', active);
+    knob.classList.toggle('is-dragging', active);
+    if (fill) fill.classList.toggle('is-dragging', active);
+  };
 
   const openGate = () => {
     gate.inert = false;
@@ -1433,76 +1609,144 @@ function initDemoGate() {
     requestAnimationFrame(() => gate.classList.add('is-open'));
   };
 
-  const finishUnlock = () => {
+  const finishUnlock = (alreadyAtEnd = false) => {
     if (unlocked) return;
     unlocked = true;
-    const m = maxX();
-    knob.classList.remove('is-dragging');
+    dragging = false;
+    if (activePointerId !== null) {
+      try { track.releasePointerCapture(activePointerId); } catch (_) {}
+      activePointerId = null;
+    }
+    if (rafId) {
+      cancelAnimationFrame(rafId);
+      rafId = 0;
+    }
+    measureTrack();
+    setDraggingState(false);
+
     knob.classList.add('is-unlocked');
-    knob.style.transform = `translate3d(${m}px, 0, 0)`;
+    knob.style.transform = `translate3d(${maxDrag}px, 0, 0)`;
     knob.innerHTML = CHECK_SVG;
-    if (fill) fill.style.width = '100%';
+    if (fill) fill.style.transform = 'scaleX(1)';
     if (label) {
       label.textContent = 'Opening preview';
       label.style.opacity = '0.92';
     }
     try { sessionStorage.setItem(KEY, '1'); } catch (_) {}
 
+    const dissolveDelay = alreadyAtEnd ? 110 : 220;
+
     setTimeout(() => {
+      spawnDustDissolve(sheet, '126, 226, 168');
       gate.classList.add('is-leaving');
       gate.classList.remove('is-open');
-    }, 180);
+      document.body.style.overflow = '';
+    }, dissolveDelay);
 
     setTimeout(() => {
       gate.setAttribute('aria-hidden', 'true');
       gate.inert = true;
       gate.classList.remove('is-leaving');
-      document.body.style.overflow = '';
-    }, 520);
+    }, dissolveDelay + 620);
   };
 
-  knob.addEventListener('pointerdown', (e) => {
-    if (unlocked) return;
-    dragging = true;
-    startX = e.clientX - curX;
-    knob.classList.add('is-dragging');
-    knob.setPointerCapture(e.pointerId);
-  });
+  const onPointerMove = (e) => {
+    if (!dragging || unlocked || e.pointerId !== activePointerId) return;
+    const now = performance.now();
+    const dxTotal = e.clientX - downX;
+    maxMoved = Math.max(maxMoved, Math.abs(dxTotal));
 
-  knob.addEventListener('pointermove', (e) => {
-    if (!dragging || unlocked) return;
-    const m = maxX();
-    curX = Math.max(0, Math.min(m, e.clientX - startX));
-    knob.style.transform = `translate3d(${curX}px, 0, 0)`;
-    if (fill) fill.style.width = `${curX + 26}px`;
-    if (label) label.style.opacity = String(Math.max(0.12, 1 - (curX / m) * 1.25));
-  });
+    const dt = Math.max(1, now - lastTime);
+    const instVx = (e.clientX - lastX) / dt;
+    vx = vx * 0.62 + instVx * 0.38;
+    lastX = e.clientX;
+    lastTime = now;
 
-  const endDrag = () => {
-    if (!dragging || unlocked) return;
-    dragging = false;
-    knob.classList.remove('is-dragging');
-    if (curX >= maxX() * 0.56) {
-      finishUnlock();
-    } else {
-      curX = 0;
-      knob.style.transform = 'translate3d(0, 0, 0)';
-      if (fill) fill.style.width = '0px';
-      if (label) label.style.opacity = '1';
+    const rawX = startedOnKnob ? startCurX + dxTotal : Math.max(0, dxTotal * 1.15);
+    curX = Math.max(0, Math.min(maxDrag, rawX));
+
+    if (!rafId) {
+      rafId = requestAnimationFrame(() => {
+        rafId = 0;
+        if (!unlocked) paintProgress(curX);
+      });
+    }
+
+    if (curX >= maxDrag * 0.92) {
+      window.removeEventListener('pointermove', onPointerMove);
+      window.removeEventListener('pointerup', onPointerEnd);
+      window.removeEventListener('pointercancel', onPointerEnd);
+      finishUnlock(true);
     }
   };
 
-  knob.addEventListener('pointerup', endDrag);
-  knob.addEventListener('pointercancel', endDrag);
+  const onPointerEnd = (e) => {
+    if (!dragging || unlocked) return;
+    if (activePointerId !== null && e.pointerId !== activePointerId) return;
 
-  track.addEventListener('click', (e) => {
-    if (e.target === track && !unlocked) finishUnlock();
+    dragging = false;
+    window.removeEventListener('pointermove', onPointerMove);
+    window.removeEventListener('pointerup', onPointerEnd);
+    window.removeEventListener('pointercancel', onPointerEnd);
+
+    if (activePointerId !== null) {
+      try { track.releasePointerCapture(activePointerId); } catch (_) {}
+      activePointerId = null;
+    }
+
+    if (rafId) {
+      cancelAnimationFrame(rafId);
+      rafId = 0;
+    }
+
+    setDraggingState(false);
+
+    const progress = curX / Math.max(1, maxDrag);
+    const elapsed = performance.now() - downTime;
+    const isQuickTap = maxMoved < 7 && elapsed < 360;
+
+    if (progress >= 0.44 || (vx > 0.32 && progress >= 0.14) || isQuickTap) {
+      finishUnlock(progress >= 0.88);
+    } else {
+      curX = 0;
+      paintProgress(0);
+    }
+  };
+
+  track.addEventListener('dragstart', (e) => e.preventDefault());
+
+  track.addEventListener('pointerdown', (e) => {
+    if (unlocked) return;
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    e.preventDefault();
+
+    measureTrack();
+    const rect = track.getBoundingClientRect();
+    const relX = e.clientX - rect.left;
+
+    dragging = true;
+    activePointerId = e.pointerId;
+    downX = e.clientX;
+    downTime = performance.now();
+    lastX = e.clientX;
+    lastTime = downTime;
+    vx = 0;
+    maxMoved = 0;
+    startCurX = curX;
+    startedOnKnob = relX <= curX + knobW + 28;
+
+    setDraggingState(true);
+    try { track.setPointerCapture(e.pointerId); } catch (_) {}
+
+    window.addEventListener('pointermove', onPointerMove, { passive: true });
+    window.addEventListener('pointerup', onPointerEnd);
+    window.addEventListener('pointercancel', onPointerEnd);
   });
 
   track.addEventListener('keydown', (e) => {
     if ((e.key === 'Enter' || e.key === ' ') && !unlocked) {
       e.preventDefault();
-      finishUnlock();
+      finishUnlock(false);
     }
   });
 

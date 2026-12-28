@@ -4095,7 +4095,7 @@ body.menu-open .site-header .menu-toggle span {
   inset: 0;
   z-index: 95;
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   justify-content: center;
   padding: 24px 16px;
   background: rgba(7, 9, 8, 0.56);
@@ -4104,48 +4104,66 @@ body.menu-open .site-header .menu-toggle span {
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
-  transition: opacity 320ms var(--ease), visibility 0ms linear 320ms;
+  transition: opacity 540ms cubic-bezier(0.22, 1, 0.36, 1), visibility 0ms linear 540ms;
 }
 
 .demo-gate.is-open {
   opacity: 1;
   visibility: visible;
   pointer-events: auto;
-  transition: opacity 340ms var(--ease), visibility 0ms linear 0ms;
+  transition: opacity 320ms var(--ease), visibility 0ms linear 0ms;
+}
+
+.demo-gate.is-leaving {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 580ms cubic-bezier(0.22, 1, 0.36, 1), visibility 0ms linear 580ms;
 }
 
 .demo-gate-sheet {
   width: min(448px, 100%);
   border-radius: 26px;
-  padding: 16px 24px 24px;
+  padding: 26px 26px 24px;
   background: rgba(11, 15, 13, 0.94);
   color: #FFFFFF;
   border: 1px solid rgba(255, 255, 255, 0.12);
   box-shadow:
     0 24px 60px rgba(0, 0, 0, 0.58),
     inset 0 1px 0 rgba(255, 255, 255, 0.14);
-  transform: translate3d(0, 36px, 0);
+  transform: translate3d(0, 18px, 0) scale(0.96);
   opacity: 0;
-  transition: transform 420ms var(--ease), opacity 300ms ease;
+  filter: blur(0px);
+  will-change: transform, opacity, filter;
+  transition:
+    transform 400ms var(--ease),
+    opacity 280ms ease,
+    filter 460ms ease;
 }
 
 .demo-gate.is-open .demo-gate-sheet {
-  transform: translate3d(0, 0, 0);
+  transform: translate3d(0, 0, 0) scale(1);
   opacity: 1;
+  filter: blur(0px);
 }
 
 .demo-gate.is-leaving .demo-gate-sheet {
-  transform: translate3d(0, 42px, 0);
+  transform: translate3d(14px, -18px, 0) scale(1.03);
+  filter: blur(14px);
   opacity: 0;
-  transition: transform 300ms cubic-bezier(0.32, 0, 0.67, 0), opacity 240ms ease;
+  transition:
+    transform 560ms cubic-bezier(0.22, 1, 0.36, 1),
+    filter 480ms ease-out,
+    opacity 440ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .demo-gate-grab {
+  display: none;
   width: 38px;
   height: 4px;
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.20);
-  margin: 0 auto 18px;
+  margin: 0 auto 16px;
 }
 
 .demo-gate-sheet h2 {
@@ -4195,19 +4213,33 @@ body.menu-open .site-header .menu-toggle span {
   display: flex;
   align-items: center;
   justify-content: center;
+  -webkit-user-select: none;
   user-select: none;
+  -webkit-tap-highlight-color: transparent;
   touch-action: none;
   overflow: hidden;
-  cursor: pointer;
+  cursor: grab;
+}
+
+.demo-slide-track.is-dragging {
+  cursor: grabbing;
 }
 
 .demo-slide-fill {
   position: absolute;
-  inset: 0 auto 0 0;
-  width: 0;
+  inset: 0;
+  width: 100%;
   border-radius: 999px;
-  background: rgba(126, 226, 168, 0.22);
+  background: linear-gradient(90deg, rgba(126, 226, 168, 0.14), rgba(126, 226, 168, 0.30));
+  transform-origin: left center;
+  transform: scaleX(0);
+  will-change: transform;
   pointer-events: none;
+  transition: transform 340ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.demo-slide-fill.is-dragging {
+  transition: none;
 }
 
 .demo-slide-label {
@@ -4231,7 +4263,7 @@ body.menu-open .site-header .menu-toggle span {
   background-clip: text;
   color: transparent;
   animation: demoSlideGlint 2.6s linear infinite;
-  transition: opacity 160ms ease;
+  transition: opacity 140ms ease;
 }
 
 .demo-slide-knob {
@@ -4247,28 +4279,41 @@ body.menu-open .site-header .menu-toggle span {
   align-items: center;
   justify-content: center;
   cursor: grab;
+  touch-action: none;
+  will-change: transform;
   box-shadow: 0 6px 16px rgba(0, 0, 0, 0.36);
-  transition: transform 280ms var(--ease), background-color 200ms ease;
+  transition:
+    transform 340ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 200ms ease,
+    box-shadow 200ms ease;
 }
 
-.demo-slide-knob:active {
-  cursor: grabbing;
+.demo-slide-knob svg {
+  pointer-events: none;
 }
 
 .demo-slide-knob.is-dragging {
-  transition: none;
+  cursor: grabbing;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45), 0 0 0 3px rgba(126, 226, 168, 0.18);
+  transition: background-color 200ms ease, box-shadow 160ms ease;
 }
 
 .demo-slide-knob.is-unlocked {
   background: #7EE2A8;
   color: #09150E;
+  box-shadow: 0 4px 18px rgba(126, 226, 168, 0.38);
 }
 
 @media (max-width: 640px) {
   .demo-gate {
+    align-items: flex-end;
     padding: 0;
     backdrop-filter: blur(6px);
     -webkit-backdrop-filter: blur(6px);
+  }
+
+  .demo-gate-grab {
+    display: block;
   }
 
   .demo-gate-sheet {
@@ -4277,5 +4322,23 @@ body.menu-open .site-header .menu-toggle span {
     border-bottom: 0;
     padding: 14px 20px max(22px, env(safe-area-inset-bottom));
     background: #0C100E;
+    transform: translate3d(0, 100%, 0);
+    opacity: 1;
+  }
+
+  .demo-gate.is-open .demo-gate-sheet {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 1;
+    filter: blur(0px);
+  }
+
+  .demo-gate.is-leaving .demo-gate-sheet {
+    transform: translate3d(10px, -22px, 0) scale(1.02);
+    filter: blur(13px);
+    opacity: 0;
+    transition:
+      transform 540ms cubic-bezier(0.22, 1, 0.36, 1),
+      filter 460ms ease-out,
+      opacity 420ms cubic-bezier(0.22, 1, 0.36, 1);
   }
 }
